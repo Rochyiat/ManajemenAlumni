@@ -53,6 +53,57 @@
                 </div>
             </div>
 
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                {{-- ── Quick Reports ── --}}
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">⚡ Quick Reports</h3>
+                        <a href="{{ route('principal.reports.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Semua →</a>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="{{ route('principal.reports.executive') }}"
+                           class="flex flex-col items-center p-4 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg hover:bg-indigo-100 transition text-center">
+                            <span class="text-2xl mb-1">📈</span>
+                            <span class="text-xs font-medium text-indigo-700 dark:text-indigo-300">Ringkasan Eksekutif</span>
+                        </a>
+                        <a href="{{ route('principal.reports.preview', 'tracer') }}"
+                           class="flex flex-col items-center p-4 bg-green-50 dark:bg-green-900/30 rounded-lg hover:bg-green-100 transition text-center">
+                            <span class="text-2xl mb-1">📋</span>
+                            <span class="text-xs font-medium text-green-700 dark:text-green-300">Tracer Study</span>
+                        </a>
+                        <a href="{{ route('principal.reports.preview', 'achievement') }}"
+                           class="flex flex-col items-center p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg hover:bg-yellow-100 transition text-center">
+                            <span class="text-2xl mb-1">🏆</span>
+                            <span class="text-xs font-medium text-yellow-700 dark:text-yellow-300">Prestasi</span>
+                        </a>
+                        <a href="{{ route('principal.reports.preview', 'legalization') }}"
+                           class="flex flex-col items-center p-4 bg-red-50 dark:bg-red-900/30 rounded-lg hover:bg-red-100 transition text-center">
+                            <span class="text-2xl mb-1">📄</span>
+                            <span class="text-xs font-medium text-red-700 dark:text-red-300">Legalisir</span>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Statistical Summary --}}
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Statistical Summary</h3>
+                    <div class="grid grid-cols-1 gap-4 text-center">
+                        <div>
+                            <p class="text-3xl font-bold text-blue-600">{{ $stats['total_alumni'] }}</p>
+                            <p class="text-sm text-gray-500">Total Alumni</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-green-600">{{ $stats['total_graduation_years'] }}</p>
+                            <p class="text-sm text-gray-500">Active Years</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-yellow-600">{{ $stats['total_tracer_studies'] }}</p>
+                            <p class="text-sm text-gray-500">Tracer Studies</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Alumni by Graduation Year</h3>
@@ -62,24 +113,6 @@
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Alumni Status</h3>
                     <canvas id="alumniByStatusChart" height="300"></canvas>
-                </div>
-            </div>
-
-            <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Statistical Summary</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-                    <div>
-                        <p class="text-3xl font-bold text-blue-600">{{ $stats['total_alumni'] }}</p>
-                        <p class="text-sm text-gray-500">Total Alumni</p>
-                    </div>
-                    <div>
-                        <p class="text-3xl font-bold text-green-600">{{ $stats['total_graduation_years'] }}</p>
-                        <p class="text-sm text-gray-500">Active Years</p>
-                    </div>
-                    <div>
-                        <p class="text-3xl font-bold text-yellow-600">{{ $stats['total_tracer_studies'] }}</p>
-                        <p class="text-sm text-gray-500">Tracer Studies</p>
-                    </div>
                 </div>
             </div>
         </div>

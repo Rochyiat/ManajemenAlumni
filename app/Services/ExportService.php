@@ -2,106 +2,84 @@
 
 namespace App\Services;
 
-use App\Models\Alumni;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\Response;
-use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportService
 {
-    public function exportCsv(?array $filters = null): SymfonyResponse
+    /**
+     * Export data as CSV (streamed download).
+     */
+    public function exportCsv(string $title, array $headers, array $rows, string $filename): StreamedResponse
     {
-        $alumni = $this->getAlumniQuery($filters)->get();
-
-        $filename = 'alumni_export_'.date('Y-m-d_His').'.csv';
-
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ];
-
-        $callback = function () use ($alumni) {
-            $file = fopen('php://output', 'w');
-
-            fputcsv($file, [
-                'Full Name',
-                'NIS',
-                'NISN',
-                'Gender',
-                'Birth Place',
-                'Birth Date',
-                'Email',
-                'Phone',
-                'Address',
-                'Department',
-                'Graduation Year',
-                'Class',
-                'Education Level',
-                'University',
-                'Major',
-                'Employment Status',
-                'Company',
-                'Job Position',
-                'Salary',
-                'LinkedIn',
-                'Instagram',
-            ]);
-
-            foreach ($alumni as $row) {
-                fputcsv($file, [
-                    $row->full_name,
-                    $row->nis,
-                    $row->nisn,
-                    $row->gender,
-                    $row->birth_place,
-                    $row->birth_date?->format('Y-m-d'),
-                    $row->email,
-                    $row->phone,
-                    $row->address,
-                    $row->department?->name,
-                    $row->graduationYear?->year,
-                    $row->schoolClass?->name,
-                    $row->education_level,
-                    $row->current_university,
-                    $row->major,
-                    $row->employment_status,
-                    $row->company_name,
-                    $row->job_position,
-                    $row->salary,
-                    $row->linkedin,
-                    $row->instagram,
-                ]);
+        $callback = function () use ($headers, $rows) {
+            $handle = fopen('php://output', 'w');
+            // BOM for Excel UTF-8 compatibility
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, $headers);
+            foreach ($rows as $row) {
+                fputcsv($handle, (array) $row);
             }
-
-            fclose($file);
+            fclose($handle);
         };
 
-        return Response::stream($callback, 200, $headers);
+        return response()->streamDownload($callback, "{$filename}.csv", [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
     }
 
-    public function exportPdf(?array $filters = null): SymfonyResponse
-    {
-        $alumni = $this->getAlumniQuery($filters)->get();
-
-        $pdf = Pdf::loadView('exports.alumni-pdf', [
-            'alumni' => $alumni,
-            'exportDate' => now()->format('d M Y'),
-            'totalRecords' => $alumni->count(),
+    /**
+     * Export data as PDF (inline download).
+     */
+    public function exportPdf(
+        string $title,
+        array $headers,
+        array $rows,
+        string $filename,
+        array $summary = [],
+        array $filters = [],
+        ?string $subtitle = null,
+    ): Response {
+        $pdf = Pdf::loadView('reports.pdf.template', [
+            'title'       => $title,
+            'subtitle'    => $subtitle,
+            'headers'     => $headers,
+            'rows'        => $rows,
+            'summary'     => $summary,
+            'filters'     => $filters,
+            'generatedAt' => now()->format('d M Y, H:i'),
+            'generatedBy' => auth()->user()?->name ?? 'System',
+            'recordCount' => count($rows),
         ]);
 
         $pdf->setPaper('a4', 'landscape');
+        $pdf->setOption('isRemoteEnabled', false);
+        $pdf->setOption('isHtml5ParserEnabled', true);
 
-        return $pdf->download('alumni_export_'.date('Y-m-d_His').'.pdf');
+        return $pdf->download("{$filename}.pdf");
     }
 
-    private function getAlumniQuery(?array $filters = null)
-    {
-        return Alumni::query()
-            ->with(['department', 'graduationYear', 'schoolClass'])
-            ->when($filters['department_id'] ?? null, fn ($q, $id) => $q->where('department_id', $id))
-            ->when($filters['graduation_year_id'] ?? null, fn ($q, $id) => $q->where('graduation_year_id', $id))
-            ->when($filters['class_id'] ?? null, fn ($q, $id) => $q->where('class_id', $id))
-            ->when($filters['employment_status'] ?? null, fn ($q, $s) => $q->where('employment_status', $s))
-            ->orderBy('full_name');
+    /**
+     * Build preview data array for display in the preview view.
+     */
+    public function getPreviewData(
+        string $title,
+        array $headers,
+        array $rows,
+        array $summary = [],
+        array $filters = [],
+    ): array {
+        return [
+            'title'       => $title,
+            'headers'     => $headers,
+            'rows'        => $rows,
+            'summary'     => $summary,
+            'filters'     => $filters,
+            'recordCount' => count($rows),
+            'generatedAt' => now()->format('d M Y, H:i'),
+            'generatedBy' => auth()->user()?->name ?? 'System',
+        ];
     }
 }

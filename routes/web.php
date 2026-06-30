@@ -251,6 +251,46 @@ Route::middleware(['auth', 'is_active', 'role:Alumni'])->prefix('statistics')->n
     Route::get('/', [\App\Http\Controllers\StatisticsController::class, 'alumni'])->name('index');
 });
 
+// Reports: Admin
+Route::middleware(['auth', 'is_active', 'role:Administrator', 'permission:view alumni'])->prefix('admin/reports')->name('admin.reports.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ReportController::class, 'admin'])->name('index');
+    Route::get('/executive', [\App\Http\Controllers\ReportController::class, 'executive'])->name('executive');
+    Route::get('/preview/{type}', [\App\Http\Controllers\ReportController::class, 'preview'])->name('preview');
+});
+
+// Reports: Operator
+Route::middleware(['auth', 'is_active', 'role:Operator', 'permission:view alumni'])->prefix('operator/reports')->name('operator.reports.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ReportController::class, 'operator'])->name('index');
+    Route::get('/preview/{type}', [\App\Http\Controllers\ReportController::class, 'preview'])->name('preview');
+});
+
+// Reports: Principal
+Route::middleware(['auth', 'is_active', 'role:Kepala Sekolah'])->prefix('principal/reports')->name('principal.reports.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ReportController::class, 'principal'])->name('index');
+    Route::get('/executive', [\App\Http\Controllers\ReportController::class, 'executive'])->name('executive');
+    Route::get('/preview/{type}', [\App\Http\Controllers\ReportController::class, 'preview'])->name('preview');
+});
+
+// Reports: Alumni Personal Reports
+Route::middleware(['auth', 'is_active', 'role:Alumni'])->prefix('my-reports')->name('alumni.reports.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ReportController::class, 'alumni'])->name('index');
+});
+
+// Export: PDF & CSV (Admin/Operator)
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view alumni'])->group(function () {
+    Route::get('/export/{type}/{format}', [\App\Http\Controllers\ExportController::class, 'export'])
+        ->where('type', 'alumni|tracer|legalization|achievement|career|news')
+        ->where('format', 'csv|pdf')
+        ->name('export.download');
+});
+
+// Export: Personal (Alumni only — own records)
+Route::middleware(['auth', 'is_active', 'role:Alumni'])->group(function () {
+    Route::get('/my-export/{type}', [\App\Http\Controllers\ExportController::class, 'personalExport'])
+        ->where('type', 'profile|tracer|achievements|legalization')
+        ->name('export.personal');
+});
+
 // TinyMCE Image Upload
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:create news'])->post('/admin/news/tinymce-upload', function () {
     if (! request()->hasFile('file')) {

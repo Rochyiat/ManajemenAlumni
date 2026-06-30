@@ -113,9 +113,15 @@
                             <x-nav-link :href="route('admin.statistics.index')" :active="request()->routeIs('admin.statistics.*')">
                                 {{ __('Statistics') }}
                             </x-nav-link>
+                            <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                                {{ __('Reports') }}
+                            </x-nav-link>
                         @elseif(Auth::user()->hasRole('Operator'))
                             <x-nav-link :href="route('operator.statistics.index')" :active="request()->routeIs('operator.statistics.*')">
                                 {{ __('Statistics') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('operator.reports.index')" :active="request()->routeIs('operator.reports.*')">
+                                {{ __('Reports') }}
                             </x-nav-link>
                         @endif
                     @endif
@@ -123,6 +129,9 @@
                     @if(Auth::user()->hasRole('Kepala Sekolah'))
                         <x-nav-link :href="route('principal.statistics.index')" :active="request()->routeIs('principal.statistics.*')">
                             {{ __('Executive Dashboard') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('principal.reports.index')" :active="request()->routeIs('principal.reports.*')">
+                            {{ __('Reports') }}
                         </x-nav-link>
                         <x-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                             {{ __('Career Portal') }}
@@ -163,6 +172,9 @@
                         </x-nav-link>
                         <x-nav-link :href="route('alumni.statistics.index')" :active="request()->routeIs('alumni.statistics.*')">
                             {{ __('My Statistics') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('alumni.reports.index')" :active="request()->routeIs('alumni.reports.*')">
+                            {{ __('My Reports') }}
                         </x-nav-link>
                     @endif
                     @endauth
@@ -277,9 +289,15 @@
                     <x-responsive-nav-link :href="route('admin.statistics.index')" :active="request()->routeIs('admin.statistics.*')">
                         {{ __('Statistics') }}
                     </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                        {{ __('Reports') }}
+                    </x-responsive-nav-link>
                 @elseif(Auth::user()->hasRole('Operator'))
                     <x-responsive-nav-link :href="route('operator.statistics.index')" :active="request()->routeIs('operator.statistics.*')">
                         {{ __('Statistics') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('operator.reports.index')" :active="request()->routeIs('operator.reports.*')">
+                        {{ __('Reports') }}
                     </x-responsive-nav-link>
                 @endif
             @endif
@@ -287,6 +305,9 @@
             @if(Auth::user()->hasRole('Kepala Sekolah'))
                 <x-responsive-nav-link :href="route('principal.statistics.index')" :active="request()->routeIs('principal.statistics.*')">
                     {{ __('Executive Dashboard') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('principal.reports.index')" :active="request()->routeIs('principal.reports.*')">
+                    {{ __('Reports') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                     {{ __('Career Portal') }}
@@ -327,6 +348,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('alumni.statistics.index')" :active="request()->routeIs('alumni.statistics.*')">
                     {{ __('My Statistics') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('alumni.reports.index')" :active="request()->routeIs('alumni.reports.*')">
+                    {{ __('My Reports') }}
                 </x-responsive-nav-link>
             @endif
             @endauth

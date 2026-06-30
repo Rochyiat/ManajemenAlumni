@@ -98,6 +98,36 @@
                 </div>
             </div>
 
+            {{-- ── Quick Reports ── --}}
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">⚡ Quick Reports</h3>
+                    <a href="{{ route('admin.reports.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Semua Laporan →</a>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <a href="{{ route('admin.reports.preview', 'alumni') }}"
+                       class="flex flex-col items-center p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 transition text-center">
+                        <span class="text-2xl mb-1">🎓</span>
+                        <span class="text-xs font-medium text-blue-700 dark:text-blue-300">Laporan Alumni</span>
+                    </a>
+                    <a href="{{ route('admin.reports.preview', 'tracer') }}"
+                       class="flex flex-col items-center p-3 bg-green-50 dark:bg-green-900/30 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/50 transition text-center">
+                        <span class="text-2xl mb-1">📋</span>
+                        <span class="text-xs font-medium text-green-700 dark:text-green-300">Tracer Study</span>
+                    </a>
+                    <a href="{{ route('admin.reports.preview', 'legalization') }}"
+                       class="flex flex-col items-center p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition text-center">
+                        <span class="text-2xl mb-1">📄</span>
+                        <span class="text-xs font-medium text-yellow-700 dark:text-yellow-300">Legalisir</span>
+                    </a>
+                    <a href="{{ route('admin.reports.executive') }}"
+                       class="flex flex-col items-center p-3 bg-purple-50 dark:bg-purple-900/30 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/50 transition text-center">
+                        <span class="text-2xl mb-1">📈</span>
+                        <span class="text-xs font-medium text-purple-700 dark:text-purple-300">Ringkasan Eksekutif</span>
+                    </a>
+                </div>
+            </div>
+
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-8">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Recent Legalization Requests</h3>

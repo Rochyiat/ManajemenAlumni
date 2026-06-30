@@ -157,6 +157,36 @@
                 </div>
             </div>
 
+            {{-- ── Quick Personal Reports ── --}}
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">📁 Laporan Saya</h3>
+                    <a href="{{ route('alumni.reports.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Semua Laporan →</a>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <a href="{{ url('/my-export/profile') }}"
+                       class="flex flex-col items-center p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg hover:bg-blue-100 transition text-center">
+                        <span class="text-2xl mb-1">👤</span>
+                        <span class="text-xs font-medium text-blue-700 dark:text-blue-300">Export Profil</span>
+                    </a>
+                    <a href="{{ url('/my-export/tracer') }}"
+                       class="flex flex-col items-center p-4 bg-green-50 dark:bg-green-900/30 rounded-lg hover:bg-green-100 transition text-center">
+                        <span class="text-2xl mb-1">📋</span>
+                        <span class="text-xs font-medium text-green-700 dark:text-green-300">Export Tracer</span>
+                    </a>
+                    <a href="{{ url('/my-export/achievements') }}"
+                       class="flex flex-col items-center p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg hover:bg-yellow-100 transition text-center">
+                        <span class="text-2xl mb-1">🏆</span>
+                        <span class="text-xs font-medium text-yellow-700 dark:text-yellow-300">Export Prestasi</span>
+                    </a>
+                    <a href="{{ url('/my-export/legalization') }}"
+                       class="flex flex-col items-center p-4 bg-red-50 dark:bg-red-900/30 rounded-lg hover:bg-red-100 transition text-center">
+                        <span class="text-2xl mb-1">📄</span>
+                        <span class="text-xs font-medium text-red-700 dark:text-red-300">Export Legalisir</span>
+                    </a>
+                </div>
+            </div>
+
             @if($recentSubmissions->isNotEmpty())
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
                     <div class="flex justify-between items-center mb-4">
