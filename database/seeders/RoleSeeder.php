@@ -39,6 +39,8 @@ class RoleSeeder extends Seeder
             'create classes',
             'edit classes',
             'delete classes',
+            'view tracer study',
+            'export tracer study',
         ];
 
         foreach ($permissions as $permission) {
@@ -96,6 +98,8 @@ class RoleSeeder extends Seeder
             'manage own profile',
             'fill tracer study',
             'submit legalisir request',
+            'view tracer study',
+            'export tracer study',
         ]);
     }
 }

@@ -54,9 +54,20 @@
                         @endcan
                     @endif
 
+                    @if(Auth::user()->hasAnyRole(['Administrator', 'Operator']))
+                        @can('manage tracer study')
+                            <x-nav-link :href="route('tracer-study-admin.index')" :active="request()->routeIs('tracer-study-admin.*')">
+                                {{ __('Tracer Study') }}
+                            </x-nav-link>
+                        @endcan
+                    @endif
+
                     @if(Auth::user()->hasRole('Alumni'))
                         <x-nav-link :href="route('alumni-profile.index')" :active="request()->routeIs('alumni-profile.*')">
                             {{ __('My Profile') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('tracer-study.index')" :active="request()->routeIs('tracer-study.*')">
+                            {{ __('Tracer Study') }}
                         </x-nav-link>
                     @endif
                 </div>
@@ -131,11 +142,19 @@
                         {{ __('Alumni Management') }}
                     </x-responsive-nav-link>
                 @endcan
+                @can('manage tracer study')
+                    <x-responsive-nav-link :href="route('tracer-study-admin.index')" :active="request()->routeIs('tracer-study-admin.*')">
+                        {{ __('Tracer Study') }}
+                    </x-responsive-nav-link>
+                @endcan
             @endif
 
             @if(Auth::user()->hasRole('Alumni'))
                 <x-responsive-nav-link :href="route('alumni-profile.index')" :active="request()->routeIs('alumni-profile.*')">
                     {{ __('My Profile') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('tracer-study.index')" :active="request()->routeIs('tracer-study.*')">
+                    {{ __('Tracer Study') }}
                 </x-responsive-nav-link>
             @endif
         </div>

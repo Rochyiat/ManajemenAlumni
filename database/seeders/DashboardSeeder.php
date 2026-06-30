@@ -9,7 +9,6 @@ use App\Models\Job;
 use App\Models\LegalizationRequest;
 use App\Models\News;
 use App\Models\SchoolClass;
-use App\Models\TracerStudy;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -59,14 +58,7 @@ class DashboardSeeder extends Seeder
             ]);
 
             if ($status === 'bekerja' || $status === 'wirausaha') {
-                TracerStudy::create([
-                    'alumni_id' => $alumni->id,
-                    'current_job' => $status === 'wirausaha' ? 'Business Owner' : 'Software Engineer',
-                    'company' => $status === 'wirausaha' ? 'Self Employed' : 'Tech Company Inc.',
-                    'salary_range' => rand(3000000, 15000000),
-                    'status' => $status,
-                    'notes' => 'Sample tracer study data.',
-                ]);
+                // TracerStudy records are now created by TracerStudySeeder
             }
         }
 

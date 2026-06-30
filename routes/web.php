@@ -9,6 +9,8 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\GraduationYearController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SchoolClassController;
+use App\Http\Controllers\TracerStudyAdminController;
+use App\Http\Controllers\TracerStudyController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -81,6 +83,25 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     Route::get('/classes/{class}/edit', [SchoolClassController::class, 'edit'])->name('edit')->middleware('permission:edit classes');
     Route::put('/classes/{class}', [SchoolClassController::class, 'update'])->name('update')->middleware('permission:edit classes');
     Route::delete('/classes/{class}', [SchoolClassController::class, 'destroy'])->name('destroy')->middleware('permission:delete classes');
+});
+
+// Tracer Study: Alumni Self-Service
+Route::middleware(['auth', 'is_active', 'role:Alumni'])->name('tracer-study.')->group(function () {
+    Route::get('/tracer-study', [TracerStudyController::class, 'index'])->name('index');
+    Route::get('/tracer-study/create', [TracerStudyController::class, 'create'])->name('create');
+    Route::post('/tracer-study', [TracerStudyController::class, 'store'])->name('store');
+});
+
+// Tracer Study: Admin Management
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:manage tracer study'])->prefix('tracer-study-admin')->name('tracer-study-admin.')->group(function () {
+    Route::get('/', [TracerStudyAdminController::class, 'index'])->name('index');
+    Route::get('/statistics', [TracerStudyAdminController::class, 'statistics'])->name('statistics');
+    Route::get('/export/csv', [TracerStudyAdminController::class, 'exportCsv'])->name('export.csv');
+    Route::get('/export/pdf', [TracerStudyAdminController::class, 'exportPdf'])->name('export.pdf');
+    Route::get('/{tracerStudy}', [TracerStudyAdminController::class, 'show'])->name('show');
+    Route::post('/{tracerStudy}/lock', [TracerStudyAdminController::class, 'lock'])->name('lock');
+    Route::post('/{tracerStudy}/unlock', [TracerStudyAdminController::class, 'unlock'])->name('unlock');
+    Route::delete('/{tracerStudy}', [TracerStudyAdminController::class, 'destroy'])->name('destroy');
 });
 
 require __DIR__.'/auth.php';

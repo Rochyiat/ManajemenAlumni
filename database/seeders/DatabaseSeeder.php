@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             GraduationYearSeeder::class,
             ClassSeeder::class,
             DashboardSeeder::class,
+            TracerStudySeeder::class,
         ]);
     }
 }
