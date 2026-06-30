@@ -127,6 +127,36 @@
                 </div>
             </div>
 
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Online Legalization</h3>
+                    <a href="{{ route('my-legalizations.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">View All</a>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ $stats['legalization_stats']['total'] ?? 0 }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Total</p>
+                    </div>
+                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <p class="text-2xl font-bold text-blue-600">{{ $stats['legalization_stats']['pending'] ?? 0 }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Pending</p>
+                    </div>
+                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <p class="text-2xl font-bold text-purple-600">{{ $stats['legalization_stats']['processing'] ?? 0 }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Processing</p>
+                    </div>
+                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <p class="text-2xl font-bold text-green-600">{{ $stats['legalization_stats']['completed'] ?? 0 }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Completed</p>
+                    </div>
+                </div>
+                <div>
+                    <a href="{{ route('my-legalizations.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                        {{ __('New Request') }}
+                    </a>
+                </div>
+            </div>
+
             @if($recentSubmissions->isNotEmpty())
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
                     <div class="flex justify-between items-center mb-4">

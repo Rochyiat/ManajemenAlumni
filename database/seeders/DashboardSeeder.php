@@ -36,8 +36,8 @@ class DashboardSeeder extends Seeder
             $alumni = Alumni::create([
                 'user_id' => $i === 1 && $alumniUser ? $alumniUser->id : null,
                 'full_name' => "Alumni {$i}",
-                'nisn' => str_pad($i, 10, '0', STR_PAD_LEFT),
-                'nis' => str_pad($i, 6, '0', STR_PAD_LEFT),
+                'nisn' => str_pad(1000000 + $i, 10, '0', STR_PAD_LEFT),
+                'nis' => str_pad(100 + $i, 6, '0', STR_PAD_LEFT),
                 'gender' => $gender,
                 'birth_place' => ['Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang'][array_rand(['Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang'])],
                 'birth_date' => now()->subYears(rand(20, 35))->subDays(rand(0, 365)),
@@ -58,20 +58,6 @@ class DashboardSeeder extends Seeder
             if ($status === 'bekerja' || $status === 'wirausaha') {
                 // TracerStudy records are now created by TracerStudySeeder
             }
-        }
-
-        $sampleAlumni = Alumni::inRandomOrder()->limit(15)->get();
-        $docTypes = ['Ijazah', 'Transkrip Nilai', 'SKL', 'Surat Keterangan Lulus'];
-        $lrStatuses = ['pending', 'approved', 'completed', 'rejected'];
-
-        foreach ($sampleAlumni as $alumni) {
-            LegalizationRequest::create([
-                'alumni_id' => $alumni->id,
-                'document_type' => $docTypes[array_rand($docTypes)],
-                'quantity' => rand(1, 3),
-                'status' => $lrStatuses[array_rand($lrStatuses)],
-                'notes' => 'Sample legalization request.',
-            ]);
         }
     }
 }

@@ -30,6 +30,7 @@ class RoleSeeder extends Seeder
             
             // Legalization
             'manage legalisir',
+            'view legalizations',
             
             // News
             'manage news',
@@ -103,6 +104,7 @@ class RoleSeeder extends Seeder
             'view tracer study',
             'export tracer study',
             'manage legalisir',
+            'view legalizations',
             'manage news',
             'view news',
             'create news',

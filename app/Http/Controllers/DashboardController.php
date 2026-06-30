@@ -39,8 +39,9 @@ class DashboardController extends Controller
     {
         $stats = $this->dashboardService->getAdminStats();
         $chartData = $this->dashboardService->getAdminChartData();
+        $recentLegalizations = $this->dashboardService->getRecentLegalizationRequests(5);
 
-        return view('admin.dashboard', compact('stats', 'chartData'));
+        return view('admin.dashboard', compact('stats', 'chartData', 'recentLegalizations'));
     }
 
     private function operatorDashboard(): View

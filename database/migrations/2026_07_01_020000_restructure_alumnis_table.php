@@ -65,23 +65,10 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
         });
-
-        // Recreate legalization_requests
-        Schema::create('legalization_requests', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('alumni_id')->constrained()->cascadeOnDelete();
-            $table->string('document_type');
-            $table->integer('quantity')->default(1);
-            $table->enum('status', ['pending', 'approved', 'rejected', 'completed'])->default('pending');
-            $table->text('notes')->nullable();
-            $table->timestamp('processed_at')->nullable();
-            $table->timestamps();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('legalization_requests');
         Schema::dropIfExists('tracer_studies');
         Schema::dropIfExists('alumnis');
 
@@ -107,17 +94,6 @@ return new class extends Migration
             $table->decimal('salary_range', 15, 2)->nullable();
             $table->string('status')->nullable();
             $table->text('notes')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('legalization_requests', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('alumni_id')->constrained()->cascadeOnDelete();
-            $table->string('document_type');
-            $table->integer('quantity')->default(1);
-            $table->enum('status', ['pending', 'approved', 'rejected', 'completed'])->default('pending');
-            $table->text('notes')->nullable();
-            $table->timestamp('processed_at')->nullable();
             $table->timestamps();
         });
     }

@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             JobSeeder::class,
             NewsSeeder::class,
             AchievementSeeder::class,
+            LegalizationSeeder::class,
         ]);
     }
 }

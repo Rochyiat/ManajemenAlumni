@@ -17,6 +17,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAchievementController;
 use App\Http\Controllers\PublicJobController;
 use App\Http\Controllers\PublicNewsController;
+use App\Http\Controllers\LegalizationRequestController;
+use App\Http\Controllers\LegalizationWorkflowController;
+use App\Http\Controllers\MyLegalizationController;
+use App\Http\Controllers\PublicVerificationController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\TracerStudyAdminController;
 use App\Http\Controllers\TracerStudyController;
@@ -188,6 +192,45 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     Route::post('/{achievement}/approve', [AchievementReviewController::class, 'approve'])->name('approve');
     Route::post('/{achievement}/reject', [AchievementReviewController::class, 'reject'])->name('reject');
 });
+
+// Online Legalization: Alumni Self-Service
+Route::middleware(['auth', 'is_active', 'role:Alumni'])->name('my-legalizations.')->prefix('my-legalizations')->group(function () {
+    Route::get('/', [MyLegalizationController::class, 'index'])->name('index');
+    Route::get('/create', [MyLegalizationController::class, 'create'])->name('create');
+    Route::post('/', [MyLegalizationController::class, 'store'])->name('store');
+    Route::get('/{myLegalization}', [MyLegalizationController::class, 'show'])->name('show');
+    Route::get('/{myLegalization}/edit', [MyLegalizationController::class, 'edit'])->name('edit');
+    Route::put('/{myLegalization}', [MyLegalizationController::class, 'update'])->name('update');
+    Route::post('/{myLegalization}/submit', [MyLegalizationController::class, 'submit'])->name('submit');
+    Route::post('/{myLegalization}/cancel', [MyLegalizationController::class, 'cancel'])->name('cancel');
+    Route::delete('/{myLegalization}', [MyLegalizationController::class, 'destroy'])->name('destroy');
+});
+
+// Online Legalization: Workflow Panel (Operator/Admin)
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view legalizations'])->prefix('admin/legalization-workflow')->name('legalization-workflow.')->group(function () {
+    Route::get('/', [LegalizationWorkflowController::class, 'index'])->name('index');
+    Route::get('/processing', [LegalizationWorkflowController::class, 'processing'])->name('processing');
+    Route::get('/{legalization}', [LegalizationWorkflowController::class, 'show'])->name('show');
+    Route::post('/{legalization}/start-review', [LegalizationWorkflowController::class, 'startReview'])->name('start-review');
+    Route::post('/{legalization}/verify', [LegalizationWorkflowController::class, 'verify'])->name('verify');
+    Route::post('/{legalization}/request-revision', [LegalizationWorkflowController::class, 'requestRevision'])->name('request-revision');
+    Route::post('/{legalization}/reject', [LegalizationWorkflowController::class, 'reject'])->name('reject');
+    Route::post('/{legalization}/start-processing', [LegalizationWorkflowController::class, 'startProcessing'])->name('start-processing');
+    Route::post('/{legalization}/mark-ready', [LegalizationWorkflowController::class, 'markReady'])->name('mark-ready');
+    Route::post('/{legalization}/complete', [LegalizationWorkflowController::class, 'complete'])->name('complete');
+    Route::post('/{legalization}/archive', [LegalizationWorkflowController::class, 'archive'])->name('archive');
+    Route::post('/{legalization}/reopen', [LegalizationWorkflowController::class, 'reopen'])->name('reopen');
+});
+
+// Online Legalization: Admin Management
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view legalizations'])->prefix('admin/legalizations')->name('admin-legalizations.')->group(function () {
+    Route::get('/', [LegalizationRequestController::class, 'index'])->name('index');
+    Route::get('/{legalization}', [LegalizationRequestController::class, 'show'])->name('show');
+    Route::delete('/{legalization}', [LegalizationRequestController::class, 'destroy'])->name('destroy');
+});
+
+// Online Legalization: Public Verification (Future QR)
+Route::get('/verify/legalization/{code}', [PublicVerificationController::class, 'verify'])->name('public-verification.verify');
 
 // TinyMCE Image Upload
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:create news'])->post('/admin/news/tinymce-upload', function () {

@@ -71,7 +71,7 @@ class DashboardService
     {
         return [
             'pending_validation' => Alumni::whereNull('user_id')->count(),
-            'pending_legalization' => LegalizationRequest::where('status', 'pending')->count(),
+            'pending_legalization' => LegalizationRequest::pendingVerification()->count(),
             'total_alumni' => Alumni::count(),
             'pending_reviews' => Achievement::submitted()->count() + Achievement::underReview()->count(),
         ];
@@ -124,10 +124,30 @@ class DashboardService
             $achievementStats['rejected'] = $alumni->achievements()->rejected()->count();
         }
 
+        $legalizationStats = [
+            'total' => 0,
+            'pending' => 0,
+            'processing' => 0,
+            'completed' => 0,
+        ];
+
+        if ($alumni) {
+            $legalizationStats['total'] = $alumni->legalizationRequests()->count();
+            $legalizationStats['pending'] = $alumni->legalizationRequests()->whereIn('status', [
+                \App\Enums\LegalizationStatus::Submitted,
+                \App\Enums\LegalizationStatus::DocumentVerification,
+                \App\Enums\LegalizationStatus::Verified,
+                \App\Enums\LegalizationStatus::NeedsRevision,
+            ])->count();
+            $legalizationStats['processing'] = $alumni->legalizationRequests()->processing()->count();
+            $legalizationStats['completed'] = $alumni->legalizationRequests()->completed()->count();
+        }
+
         return [
             'has_profile' => $alumni !== null,
             'tracer_study_status' => $alumni ? $alumni->tracerStudies()->exists() : false,
-            'legalization_count' => $alumni ? $alumni->legalizationRequests()->count() : 0,
+            'legalization_count' => $legalizationStats['total'],
+            'legalization_stats' => $legalizationStats,
             'active_vacancies' => Job::active()->count(),
             'latest_news' => News::published()->count(),
             'published_achievements' => Achievement::published()->count(),
