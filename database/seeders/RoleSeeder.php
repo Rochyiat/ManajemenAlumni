@@ -21,22 +21,49 @@ class RoleSeeder extends Seeder
             'manage own profile',
             'fill tracer study',
             'submit legalisir request',
+            'view departments',
+            'create departments',
+            'edit departments',
+            'delete departments',
+            'view graduation years',
+            'create graduation years',
+            'edit graduation years',
+            'delete graduation years',
+            'view classes',
+            'create classes',
+            'edit classes',
+            'delete classes',
         ];
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
 
+        $masterDataPermissions = [
+            'view departments',
+            'create departments',
+            'edit departments',
+            'delete departments',
+            'view graduation years',
+            'create graduation years',
+            'edit graduation years',
+            'delete graduation years',
+            'view classes',
+            'create classes',
+            'edit classes',
+            'delete classes',
+        ];
+
         $admin = Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
         $admin->syncPermissions($permissions);
 
         $operator = Role::firstOrCreate(['name' => 'Operator', 'guard_name' => 'web']);
-        $operator->syncPermissions([
+        $operator->syncPermissions(array_merge([
             'manage alumni',
             'manage tracer study',
             'manage legalisir',
             'manage news',
-        ]);
+        ], $masterDataPermissions));
 
         $kepala = Role::firstOrCreate(['name' => 'Kepala Sekolah', 'guard_name' => 'web']);
         $kepala->syncPermissions([

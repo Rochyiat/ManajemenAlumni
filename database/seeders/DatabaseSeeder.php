@@ -12,6 +12,9 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             AdminSeeder::class,
             UserSeeder::class,
+            DepartmentSeeder::class,
+            GraduationYearSeeder::class,
+            ClassSeeder::class,
             DashboardSeeder::class,
         ]);
     }
