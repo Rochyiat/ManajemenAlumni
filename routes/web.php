@@ -21,6 +21,8 @@ use App\Http\Controllers\LegalizationRequestController;
 use App\Http\Controllers\LegalizationWorkflowController;
 use App\Http\Controllers\MyLegalizationController;
 use App\Http\Controllers\PublicVerificationController;
+use App\Http\Controllers\ExecutiveDashboardController;
+use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\TracerStudyAdminController;
 use App\Http\Controllers\TracerStudyController;
@@ -231,6 +233,23 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
 
 // Online Legalization: Public Verification (Future QR)
 Route::get('/verify/legalization/{code}', [PublicVerificationController::class, 'verify'])->name('public-verification.verify');
+
+// Statistics Dashboard
+Route::middleware(['auth', 'is_active', 'role:Administrator', 'permission:view legalizations'])->prefix('admin/statistics')->name('admin.statistics.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\StatisticsController::class, 'admin'])->name('index');
+});
+
+Route::middleware(['auth', 'is_active', 'role:Operator', 'permission:view legalizations'])->prefix('operator/statistics')->name('operator.statistics.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\StatisticsController::class, 'operator'])->name('index');
+});
+
+Route::middleware(['auth', 'is_active', 'role:Kepala Sekolah'])->prefix('principal/statistics')->name('principal.statistics.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ExecutiveDashboardController::class, 'index'])->name('index');
+});
+
+Route::middleware(['auth', 'is_active', 'role:Alumni'])->prefix('statistics')->name('alumni.statistics.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\StatisticsController::class, 'alumni'])->name('index');
+});
 
 // TinyMCE Image Upload
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:create news'])->post('/admin/news/tinymce-upload', function () {

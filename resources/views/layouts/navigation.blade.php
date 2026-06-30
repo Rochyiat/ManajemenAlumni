@@ -13,6 +13,7 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
+                    @auth
                     @if(Auth::user()->hasAnyRole(['Administrator', 'Operator']))
                         <div class="relative" x-data="{ openM: false }" @click.away="openM = false" @keydown.escape.window="openM = false">
                             <button @click="openM = !openM" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-600 transition duration-150 ease-in-out">
@@ -107,9 +108,22 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if(Auth::user()->hasRole('Administrator'))
+                            <x-nav-link :href="route('admin.statistics.index')" :active="request()->routeIs('admin.statistics.*')">
+                                {{ __('Statistics') }}
+                            </x-nav-link>
+                        @elseif(Auth::user()->hasRole('Operator'))
+                            <x-nav-link :href="route('operator.statistics.index')" :active="request()->routeIs('operator.statistics.*')">
+                                {{ __('Statistics') }}
+                            </x-nav-link>
+                        @endif
                     @endif
 
                     @if(Auth::user()->hasRole('Kepala Sekolah'))
+                        <x-nav-link :href="route('principal.statistics.index')" :active="request()->routeIs('principal.statistics.*')">
+                            {{ __('Executive Dashboard') }}
+                        </x-nav-link>
                         <x-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                             {{ __('Career Portal') }}
                         </x-nav-link>
@@ -147,10 +161,15 @@
                         <x-nav-link :href="route('my-legalizations.index')" :active="request()->routeIs('my-legalizations.*')">
                             {{ __('Online Legalization') }}
                         </x-nav-link>
+                        <x-nav-link :href="route('alumni.statistics.index')" :active="request()->routeIs('alumni.statistics.*')">
+                            {{ __('My Statistics') }}
+                        </x-nav-link>
                     @endif
+                    @endauth
                 </div>
             </div>
 
+            @auth
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
@@ -181,6 +200,7 @@
                     </x-slot>
                 </x-dropdown>
             </div>
+            @endauth
 
             <div class="-me-2 flex items-center sm:hidden">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
@@ -199,6 +219,7 @@
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
 
+            @auth
             @if(Auth::user()->hasAnyRole(['Administrator', 'Operator']))
                 @can('view departments')
                     <x-responsive-nav-link :href="route('departments.index')" :active="request()->routeIs('departments.*')">
@@ -252,9 +273,21 @@
                 <x-responsive-nav-link :href="route('admin-legalizations.index')" :active="request()->routeIs('admin-legalizations.*')">
                     {{ __('Legalization - All Requests') }}
                 </x-responsive-nav-link>
+                @if(Auth::user()->hasRole('Administrator'))
+                    <x-responsive-nav-link :href="route('admin.statistics.index')" :active="request()->routeIs('admin.statistics.*')">
+                        {{ __('Statistics') }}
+                    </x-responsive-nav-link>
+                @elseif(Auth::user()->hasRole('Operator'))
+                    <x-responsive-nav-link :href="route('operator.statistics.index')" :active="request()->routeIs('operator.statistics.*')">
+                        {{ __('Statistics') }}
+                    </x-responsive-nav-link>
+                @endif
             @endif
 
             @if(Auth::user()->hasRole('Kepala Sekolah'))
+                <x-responsive-nav-link :href="route('principal.statistics.index')" :active="request()->routeIs('principal.statistics.*')">
+                    {{ __('Executive Dashboard') }}
+                </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                     {{ __('Career Portal') }}
                 </x-responsive-nav-link>
@@ -292,9 +325,14 @@
                 <x-responsive-nav-link :href="route('my-legalizations.index')" :active="request()->routeIs('my-legalizations.*')">
                     {{ __('Online Legalization') }}
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('alumni.statistics.index')" :active="request()->routeIs('alumni.statistics.*')">
+                    {{ __('My Statistics') }}
+                </x-responsive-nav-link>
             @endif
+            @endauth
         </div>
 
+        @auth
         <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
             <div class="px-4">
                 <div class="font-medium text-base text-gray-800 dark:text-gray-200">{{ Auth::user()->name }}</div>
@@ -314,5 +352,6 @@
                 </form>
             </div>
         </div>
+        @endauth
     </div>
 </nav>
