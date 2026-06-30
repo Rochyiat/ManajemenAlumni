@@ -66,12 +66,23 @@
                                 {{ __('Career Portal') }}
                             </x-nav-link>
                         @endcan
+
+                        @can('view news')
+                            <x-nav-link :href="route('news.index')" :active="request()->routeIs('news.*')">
+                                {{ __('News') }}
+                            </x-nav-link>
+                        @endcan
                     @endif
 
                     @if(Auth::user()->hasRole('Kepala Sekolah'))
                         <x-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                             {{ __('Career Portal') }}
                         </x-nav-link>
+                        @can('view news')
+                            <x-nav-link :href="route('public-news.index')" :active="request()->routeIs('public-news.*')">
+                                {{ __('News') }}
+                            </x-nav-link>
+                        @endcan
                     @endif
 
                     @if(Auth::user()->hasRole('Alumni'))
@@ -84,6 +95,11 @@
                         <x-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                             {{ __('Career Portal') }}
                         </x-nav-link>
+                        @can('view news')
+                            <x-nav-link :href="route('public-news.index')" :active="request()->routeIs('public-news.*')">
+                                {{ __('News') }}
+                            </x-nav-link>
+                        @endcan
                     @endif
                 </div>
             </div>
@@ -167,12 +183,22 @@
                         {{ __('Career Portal') }}
                     </x-responsive-nav-link>
                 @endcan
+                @can('view news')
+                    <x-responsive-nav-link :href="route('news.index')" :active="request()->routeIs('news.*')">
+                        {{ __('News') }}
+                    </x-responsive-nav-link>
+                @endcan
             @endif
 
             @if(Auth::user()->hasRole('Kepala Sekolah'))
                 <x-responsive-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                     {{ __('Career Portal') }}
                 </x-responsive-nav-link>
+                @can('view news')
+                    <x-responsive-nav-link :href="route('public-news.index')" :active="request()->routeIs('public-news.*')">
+                        {{ __('News') }}
+                    </x-responsive-nav-link>
+                @endcan
             @endif
 
             @if(Auth::user()->hasRole('Alumni'))
@@ -185,6 +211,11 @@
                 <x-responsive-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
                     {{ __('Career Portal') }}
                 </x-responsive-nav-link>
+                @can('view news')
+                    <x-responsive-nav-link :href="route('public-news.index')" :active="request()->routeIs('public-news.*')">
+                        {{ __('News') }}
+                    </x-responsive-nav-link>
+                @endcan
             @endif
         </div>
 

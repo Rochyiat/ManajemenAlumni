@@ -46,6 +46,11 @@ class RoleSeeder extends Seeder
             'edit jobs',
             'delete jobs',
             'publish jobs',
+            'view news',
+            'create news',
+            'edit news',
+            'delete news',
+            'publish news',
         ];
 
         foreach ($permissions as $permission) {
@@ -92,6 +97,11 @@ class RoleSeeder extends Seeder
                 'edit jobs',
                 'delete jobs',
                 'publish jobs',
+                'view news',
+                'create news',
+                'edit news',
+                'delete news',
+                'publish news',
             ],
             $masterDataPermissions,
         ));
@@ -102,6 +112,7 @@ class RoleSeeder extends Seeder
             'read reports',
             'view alumni',
             'view jobs',
+            'view news',
         ]);
 
         $alumni = Role::firstOrCreate(['name' => 'Alumni', 'guard_name' => 'web']);
@@ -112,6 +123,7 @@ class RoleSeeder extends Seeder
             'view tracer study',
             'export tracer study',
             'view jobs',
+            'view news',
         ]);
     }
 }

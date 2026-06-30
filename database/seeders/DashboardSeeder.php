@@ -6,7 +6,6 @@ use App\Models\Alumni;
 use App\Models\Department;
 use App\Models\GraduationYear;
 use App\Models\LegalizationRequest;
-use App\Models\News;
 use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -73,16 +72,6 @@ class DashboardSeeder extends Seeder
                 'status' => $lrStatuses[array_rand($lrStatuses)],
                 'notes' => 'Sample legalization request.',
             ]);
-        }
-
-        $newsItems = [
-            ['title' => 'Alumni Gathering 2026', 'content' => 'Join our annual alumni gathering event this December.', 'is_published' => true],
-            ['title' => 'New Career Portal Launch', 'content' => 'We are launching a new career portal for alumni.', 'is_published' => true],
-            ['title' => 'Scholarship Announcement', 'content' => 'Scholarship opportunities available for alumni children.', 'is_published' => true],
-        ];
-
-        foreach ($newsItems as $item) {
-            News::create($item);
         }
     }
 }

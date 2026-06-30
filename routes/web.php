@@ -8,8 +8,10 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\GraduationYearController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicJobController;
+use App\Http\Controllers\PublicNewsController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\TracerStudyAdminController;
 use App\Http\Controllers\TracerStudyController;
@@ -125,5 +127,39 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     Route::post('/{job}/close', [JobController::class, 'close'])->name('close')->middleware('permission:publish jobs');
     Route::post('/{job}/reopen', [JobController::class, 'reopen'])->name('reopen')->middleware('permission:publish jobs');
 });
+
+// News: Public (All Authenticated Users)
+Route::middleware(['auth', 'is_active'])->name('public-news.')->group(function () {
+    Route::get('/news', [PublicNewsController::class, 'index'])->name('index');
+    Route::get('/news/{news:slug}', [PublicNewsController::class, 'show'])->name('show');
+});
+
+// News: Admin Management
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view news'])->prefix('admin/news')->name('news.')->group(function () {
+    Route::get('/', [NewsController::class, 'index'])->name('index');
+    Route::get('/create', [NewsController::class, 'create'])->name('create')->middleware('permission:create news');
+    Route::post('/', [NewsController::class, 'store'])->name('store')->middleware('permission:create news');
+    Route::get('/{news}', [NewsController::class, 'show'])->name('show');
+    Route::get('/{news}/edit', [NewsController::class, 'edit'])->name('edit')->middleware('permission:edit news');
+    Route::put('/{news}', [NewsController::class, 'update'])->name('update')->middleware('permission:edit news');
+    Route::delete('/{news}', [NewsController::class, 'destroy'])->name('destroy')->middleware('permission:delete news');
+    Route::post('/{news}/publish', [NewsController::class, 'publish'])->name('publish')->middleware('permission:publish news');
+    Route::post('/{news}/unpublish', [NewsController::class, 'unpublish'])->name('unpublish')->middleware('permission:publish news');
+    Route::post('/{news}/archive', [NewsController::class, 'archive'])->name('archive')->middleware('permission:publish news');
+});
+
+// TinyMCE Image Upload
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:create news'])->post('/admin/news/tinymce-upload', function () {
+    if (! request()->hasFile('file')) {
+        return response()->json(['error' => 'No file uploaded'], 400);
+    }
+
+    $file = request()->file('file');
+    $path = $file->store('news/tinymce', 'public');
+
+    return response()->json([
+        'location' => Storage::disk('public')->url($path),
+    ]);
+})->name('tinymce.upload');
 
 require __DIR__.'/auth.php';

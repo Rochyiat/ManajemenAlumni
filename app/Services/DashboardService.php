@@ -101,8 +101,13 @@ class DashboardService
             'tracer_study_status' => $alumni ? $alumni->tracerStudies()->exists() : false,
             'legalization_count' => $alumni ? $alumni->legalizationRequests()->count() : 0,
             'active_vacancies' => Job::active()->count(),
-            'latest_news' => News::where('is_published', true)->latest()->count(),
+            'latest_news' => News::published()->count(),
         ];
+    }
+
+    public function getLatestNewsForAlumni(int $limit = 5): Collection
+    {
+        return News::latestPublished($limit)->with('author')->get();
     }
 
     public function getAlumniProfile(User $user): ?array
