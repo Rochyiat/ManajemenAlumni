@@ -15,24 +15,63 @@ class Alumni extends Model
 
     protected $fillable = [
         'user_id',
-        'nama',
-        'jurusan',
+        'department_id',
+        'graduation_year_id',
+        'class_id',
+        'nis',
         'nisn',
-        'tahun_lulus',
-        'status',
+        'full_name',
+        'gender',
+        'birth_place',
+        'birth_date',
+        'email',
         'phone',
         'address',
+        'profile_photo',
+        'education_level',
+        'current_university',
+        'major',
+        'employment_status',
+        'company_name',
+        'job_position',
+        'salary',
+        'linkedin',
+        'instagram',
+        'bio',
         'total_legalisir',
     ];
 
     protected $casts = [
-        'tahun_lulus' => 'integer',
+        'birth_date' => 'date',
+        'salary' => 'decimal:2',
         'total_legalisir' => 'integer',
     ];
+
+    protected $appends = ['profile_photo_url'];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    public function graduationYear(): BelongsTo
+    {
+        return $this->belongsTo(GraduationYear::class);
+    }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(AlumniDocument::class);
     }
 
     public function tracerStudies(): HasMany
@@ -43,5 +82,19 @@ class Alumni extends Model
     public function legalizationRequests(): HasMany
     {
         return $this->hasMany(LegalizationRequest::class);
+    }
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        if ($this->profile_photo) {
+            return asset('storage/'.$this->profile_photo);
+        }
+
+        return null;
+    }
+
+    public function getHasProfilePhotoAttribute(): bool
+    {
+        return $this->profile_photo !== null;
     }
 }

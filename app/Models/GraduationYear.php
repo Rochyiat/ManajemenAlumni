@@ -20,4 +20,9 @@ class GraduationYear extends Model
     {
         return $this->hasMany(SchoolClass::class);
     }
+
+    public function alumni(): HasMany
+    {
+        return $this->hasMany(Alumni::class);
+    }
 }

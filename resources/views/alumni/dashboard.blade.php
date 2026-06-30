@@ -77,7 +77,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</p>
-                            <p class="text-lg text-gray-900 dark:text-gray-100">{{ $profile['nama'] }}</p>
+                            <p class="text-lg text-gray-900 dark:text-gray-100">{{ $profile['full_name'] }}</p>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Email</p>
@@ -85,11 +85,11 @@
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Department</p>
-                            <p class="text-lg text-gray-900 dark:text-gray-100">{{ $profile['jurusan'] ?? 'N/A' }}</p>
+                            <p class="text-lg text-gray-900 dark:text-gray-100">{{ $profile['department'] ?? 'N/A' }}</p>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Graduation Year</p>
-                            <p class="text-lg text-gray-900 dark:text-gray-100">{{ $profile['tahun_lulus'] }}</p>
+                            <p class="text-lg text-gray-900 dark:text-gray-100">{{ $profile['graduation_year'] ?? 'N/A' }}</p>
                         </div>
                     </div>
                 @else

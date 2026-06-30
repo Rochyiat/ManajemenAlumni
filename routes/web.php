@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\AlumniController;
+use App\Http\Controllers\AlumniExportController;
+use App\Http\Controllers\AlumniImportController;
+use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\GraduationYearController;
@@ -23,6 +27,33 @@ Route::middleware(['auth', 'is_active'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Alumni Self-Service Profile
+Route::middleware(['auth', 'is_active', 'role:Alumni'])->name('alumni-profile.')->group(function () {
+    Route::get('/alumni-profile', [AlumniProfileController::class, 'index'])->name('index');
+    Route::get('/alumni-profile/edit', [AlumniProfileController::class, 'edit'])->name('edit');
+    Route::put('/alumni-profile', [AlumniProfileController::class, 'update'])->name('update');
+    Route::post('/alumni-profile/photo', [AlumniProfileController::class, 'uploadPhoto'])->name('upload-photo');
+    Route::delete('/alumni-profile/photo', [AlumniProfileController::class, 'removePhoto'])->name('remove-photo');
+    Route::post('/alumni-profile/document', [AlumniProfileController::class, 'uploadDocument'])->name('upload-document');
+    Route::delete('/alumni-profile/document/{documentId}', [AlumniProfileController::class, 'deleteDocument'])->name('delete-document');
+});
+
+// Alumni Management (Admin & Operator)
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view alumni'])->prefix('alumni-management')->name('alumni-management.')->group(function () {
+    Route::get('/', [AlumniController::class, 'index'])->name('index');
+    Route::get('/create', [AlumniController::class, 'create'])->name('create')->middleware('permission:create alumni');
+    Route::post('/', [AlumniController::class, 'store'])->name('store')->middleware('permission:create alumni');
+    Route::get('/import', [AlumniImportController::class, 'index'])->name('import')->middleware('permission:import alumni');
+    Route::post('/import', [AlumniImportController::class, 'store'])->name('import.store')->middleware('permission:import alumni');
+    Route::get('/export/csv', [AlumniExportController::class, 'csv'])->name('export.csv')->middleware('permission:export alumni');
+    Route::get('/export/pdf', [AlumniExportController::class, 'pdf'])->name('export.pdf')->middleware('permission:export alumni');
+    Route::get('/{alumni}', [AlumniController::class, 'show'])->name('show');
+    Route::get('/{alumni}/edit', [AlumniController::class, 'edit'])->name('edit')->middleware('permission:edit alumni');
+    Route::put('/{alumni}', [AlumniController::class, 'update'])->name('update')->middleware('permission:edit alumni');
+    Route::delete('/{alumni}', [AlumniController::class, 'destroy'])->name('destroy')->middleware('permission:delete alumni');
+});
+
+// Master Data: Departments
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view departments'])->prefix('master-data')->name('departments.')->group(function () {
     Route::get('/departments', [DepartmentController::class, 'index'])->name('index');
     Route::get('/departments/create', [DepartmentController::class, 'create'])->name('create')->middleware('permission:create departments');
@@ -32,6 +63,7 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('destroy')->middleware('permission:delete departments');
 });
 
+// Master Data: Graduation Years
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view graduation years'])->prefix('master-data')->name('graduation-years.')->group(function () {
     Route::get('/graduation-years', [GraduationYearController::class, 'index'])->name('index');
     Route::get('/graduation-years/create', [GraduationYearController::class, 'create'])->name('create')->middleware('permission:create graduation years');
@@ -41,6 +73,7 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     Route::delete('/graduation-years/{graduation_year}', [GraduationYearController::class, 'destroy'])->name('destroy')->middleware('permission:delete graduation years');
 });
 
+// Master Data: Classes
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view classes'])->prefix('master-data')->name('classes.')->group(function () {
     Route::get('/classes', [SchoolClassController::class, 'index'])->name('index');
     Route::get('/classes/create', [SchoolClassController::class, 'create'])->name('create')->middleware('permission:create classes');

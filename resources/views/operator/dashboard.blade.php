@@ -74,7 +74,7 @@
                                 @foreach($recentRequests as $request)
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                                            {{ $request->alumni->nama ?? 'N/A' }}
+                                            {{ $request->alumni->full_name ?? 'N/A' }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                             {{ $request->created_at->format('M d, Y') }}

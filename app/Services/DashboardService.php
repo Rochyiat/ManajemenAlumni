@@ -17,7 +17,7 @@ class DashboardService
     {
         return [
             'total_alumni' => Alumni::count(),
-            'total_graduation_years' => Alumni::distinct('tahun_lulus')->count('tahun_lulus'),
+            'total_graduation_years' => Alumni::distinct('graduation_year_id')->count('graduation_year_id'),
             'total_tracer_studies' => TracerStudy::count(),
             'total_legalization_requests' => LegalizationRequest::count(),
         ];
@@ -25,15 +25,16 @@ class DashboardService
 
     public function getAdminChartData(): array
     {
-        $alumniByYear = Alumni::select('tahun_lulus', DB::raw('count(*) as total'))
-            ->groupBy('tahun_lulus')
-            ->orderBy('tahun_lulus')
-            ->pluck('total', 'tahun_lulus')
+        $alumniByYear = Alumni::join('graduation_years', 'alumnis.graduation_year_id', '=', 'graduation_years.id')
+            ->select('graduation_years.year as label', DB::raw('count(*) as total'))
+            ->groupBy('graduation_years.year')
+            ->orderBy('graduation_years.year')
+            ->pluck('total', 'label')
             ->toArray();
 
-        $alumniByStatus = Alumni::select('status', DB::raw('count(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status')
+        $alumniByStatus = Alumni::select('employment_status', DB::raw('count(*) as total'))
+            ->groupBy('employment_status')
+            ->pluck('total', 'employment_status')
             ->toArray();
 
         $statusLabels = [
@@ -81,7 +82,7 @@ class DashboardService
     {
         return [
             'total_alumni' => Alumni::count(),
-            'total_graduation_years' => Alumni::distinct('tahun_lulus')->count('tahun_lulus'),
+            'total_graduation_years' => Alumni::distinct('graduation_year_id')->count('graduation_year_id'),
             'total_tracer_studies' => TracerStudy::count(),
         ];
     }
@@ -113,10 +114,10 @@ class DashboardService
         }
 
         return [
-            'nama' => $alumni->nama,
+            'full_name' => $alumni->full_name,
             'email' => $user->email,
-            'jurusan' => $alumni->jurusan,
-            'tahun_lulus' => $alumni->tahun_lulus,
+            'department' => $alumni->department?->name,
+            'graduation_year' => $alumni->graduationYear?->year,
         ];
     }
 }

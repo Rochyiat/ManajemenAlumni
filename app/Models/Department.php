@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** @property-read int $alumni_count */
 class Department extends Model
 {
     use HasFactory;
@@ -15,5 +16,10 @@ class Department extends Model
     public function classes(): HasMany
     {
         return $this->hasMany(SchoolClass::class);
+    }
+
+    public function alumni(): HasMany
+    {
+        return $this->hasMany(Alumni::class);
     }
 }

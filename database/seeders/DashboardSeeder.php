@@ -3,9 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\Alumni;
+use App\Models\Department;
+use App\Models\GraduationYear;
 use App\Models\Job;
 use App\Models\LegalizationRequest;
 use App\Models\News;
+use App\Models\SchoolClass;
 use App\Models\TracerStudy;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -15,29 +18,53 @@ class DashboardSeeder extends Seeder
     public function run(): void
     {
         $statuses = ['bekerja', 'kuliah', 'wirausaha', 'belum_bekerja'];
-        $jurusanList = ['Teknik Informatika', 'Manajemen', 'Akuntansi', 'Teknik Elektro', 'Ilmu Komunikasi'];
-        $years = [2020, 2021, 2022, 2023, 2024, 2025];
+        $genders = ['male', 'female'];
+        $years = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+
+        $departments = Department::all();
+        $graduationYears = GraduationYear::all();
 
         $alumniUser = User::where('email', 'alumni@alumni.test')->first();
 
         for ($i = 1; $i <= 50; $i++) {
+            $dept = $departments->random();
+            $year = $graduationYears->random();
+            $class = SchoolClass::where('department_id', $dept->id)
+                ->where('graduation_year_id', $year->id)
+                ->first();
+
+            $status = $statuses[array_rand($statuses)];
+            $gender = $genders[array_rand($genders)];
+
             $alumni = Alumni::create([
                 'user_id' => $i === 1 && $alumniUser ? $alumniUser->id : null,
-                'nama' => "Alumni {$i}",
-                'jurusan' => $jurusanList[array_rand($jurusanList)],
+                'full_name' => "Alumni {$i}",
                 'nisn' => str_pad($i, 10, '0', STR_PAD_LEFT),
-                'tahun_lulus' => $years[array_rand($years)],
-                'status' => $statuses[array_rand($statuses)],
+                'nis' => str_pad($i, 6, '0', STR_PAD_LEFT),
+                'gender' => $gender,
+                'birth_place' => ['Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang'][array_rand(['Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang'])],
+                'birth_date' => now()->subYears(rand(20, 35))->subDays(rand(0, 365)),
+                'email' => "alumni{$i}@example.com",
+                'phone' => '08'.str_pad(rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
+                'address' => "Jl. Sample No. {$i}, Jakarta",
+                'department_id' => $dept->id,
+                'graduation_year_id' => $year->id,
+                'class_id' => $class?->id,
+                'education_level' => ['S1', 'S2', 'SMA'][array_rand(['S1', 'S2', 'SMA'])],
+                'employment_status' => $status,
+                'company_name' => $status === 'bekerja' ? 'PT Tech Company' : ($status === 'wirausaha' ? 'Self Business' : null),
+                'job_position' => $status === 'bekerja' ? 'Software Engineer' : null,
+                'salary' => $status === 'bekerja' ? rand(3000000, 15000000) : null,
                 'total_legalisir' => rand(0, 5),
             ]);
 
-            if ($alumni->status === 'bekerja' || $alumni->status === 'wirausaha') {
+            if ($status === 'bekerja' || $status === 'wirausaha') {
                 TracerStudy::create([
                     'alumni_id' => $alumni->id,
-                    'current_job' => $alumni->status === 'wirausaha' ? 'Business Owner' : 'Software Engineer',
-                    'company' => $alumni->status === 'wirausaha' ? 'Self Employed' : 'Tech Company Inc.',
+                    'current_job' => $status === 'wirausaha' ? 'Business Owner' : 'Software Engineer',
+                    'company' => $status === 'wirausaha' ? 'Self Employed' : 'Tech Company Inc.',
                     'salary_range' => rand(3000000, 15000000),
-                    'status' => $alumni->status,
+                    'status' => $status,
                     'notes' => 'Sample tracer study data.',
                 ]);
             }
