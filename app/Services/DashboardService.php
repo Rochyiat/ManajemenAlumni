@@ -100,7 +100,7 @@ class DashboardService
             'has_profile' => $alumni !== null,
             'tracer_study_status' => $alumni ? $alumni->tracerStudies()->exists() : false,
             'legalization_count' => $alumni ? $alumni->legalizationRequests()->count() : 0,
-            'active_vacancies' => Job::where('is_active', true)->count(),
+            'active_vacancies' => Job::active()->count(),
             'latest_news' => News::where('is_published', true)->latest()->count(),
         ];
     }

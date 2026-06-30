@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Alumni;
 use App\Models\Department;
 use App\Models\GraduationYear;
-use App\Models\Job;
 use App\Models\LegalizationRequest;
 use App\Models\News;
 use App\Models\SchoolClass;
@@ -74,16 +73,6 @@ class DashboardSeeder extends Seeder
                 'status' => $lrStatuses[array_rand($lrStatuses)],
                 'notes' => 'Sample legalization request.',
             ]);
-        }
-
-        $jobs = [
-            ['title' => 'Software Engineer', 'company' => 'Tech Corp', 'description' => 'Develop web applications using modern frameworks.', 'location' => 'Jakarta', 'salary_range' => '8-15 juta'],
-            ['title' => 'Data Analyst', 'company' => 'Data Solutions', 'description' => 'Analyze business data and create reports.', 'location' => 'Bandung', 'salary_range' => '6-10 juta'],
-            ['title' => 'Marketing Manager', 'company' => 'Marketing Plus', 'description' => 'Manage marketing campaigns and strategies.', 'location' => 'Surabaya', 'salary_range' => '10-18 juta'],
-        ];
-
-        foreach ($jobs as $job) {
-            Job::create($job);
         }
 
         $newsItems = [

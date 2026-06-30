@@ -60,6 +60,18 @@
                                 {{ __('Tracer Study') }}
                             </x-nav-link>
                         @endcan
+
+                        @can('view jobs')
+                            <x-nav-link :href="route('jobs.index')" :active="request()->routeIs('jobs.*')">
+                                {{ __('Career Portal') }}
+                            </x-nav-link>
+                        @endcan
+                    @endif
+
+                    @if(Auth::user()->hasRole('Kepala Sekolah'))
+                        <x-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
+                            {{ __('Career Portal') }}
+                        </x-nav-link>
                     @endif
 
                     @if(Auth::user()->hasRole('Alumni'))
@@ -68,6 +80,9 @@
                         </x-nav-link>
                         <x-nav-link :href="route('tracer-study.index')" :active="request()->routeIs('tracer-study.*')">
                             {{ __('Tracer Study') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
+                            {{ __('Career Portal') }}
                         </x-nav-link>
                     @endif
                 </div>
@@ -147,6 +162,17 @@
                         {{ __('Tracer Study') }}
                     </x-responsive-nav-link>
                 @endcan
+                @can('view jobs')
+                    <x-responsive-nav-link :href="route('jobs.index')" :active="request()->routeIs('jobs.*')">
+                        {{ __('Career Portal') }}
+                    </x-responsive-nav-link>
+                @endcan
+            @endif
+
+            @if(Auth::user()->hasRole('Kepala Sekolah'))
+                <x-responsive-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
+                    {{ __('Career Portal') }}
+                </x-responsive-nav-link>
             @endif
 
             @if(Auth::user()->hasRole('Alumni'))
@@ -155,6 +181,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('tracer-study.index')" :active="request()->routeIs('tracer-study.*')">
                     {{ __('Tracer Study') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('public-jobs.index')" :active="request()->routeIs('public-jobs.*')">
+                    {{ __('Career Portal') }}
                 </x-responsive-nav-link>
             @endif
         </div>

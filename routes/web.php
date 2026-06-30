@@ -7,7 +7,9 @@ use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\GraduationYearController;
+use App\Http\Controllers\JobController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicJobController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\TracerStudyAdminController;
 use App\Http\Controllers\TracerStudyController;
@@ -102,6 +104,26 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     Route::post('/{tracerStudy}/lock', [TracerStudyAdminController::class, 'lock'])->name('lock');
     Route::post('/{tracerStudy}/unlock', [TracerStudyAdminController::class, 'unlock'])->name('unlock');
     Route::delete('/{tracerStudy}', [TracerStudyAdminController::class, 'destroy'])->name('destroy');
+});
+
+// Career Portal: Public (All Authenticated Users)
+Route::middleware(['auth', 'is_active'])->name('public-jobs.')->group(function () {
+    Route::get('/jobs', [PublicJobController::class, 'index'])->name('index');
+    Route::get('/jobs/{job}', [PublicJobController::class, 'show'])->name('show');
+});
+
+// Career Portal: Admin Management
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view jobs'])->prefix('admin/jobs')->name('jobs.')->group(function () {
+    Route::get('/', [JobController::class, 'index'])->name('index');
+    Route::get('/create', [JobController::class, 'create'])->name('create')->middleware('permission:create jobs');
+    Route::post('/', [JobController::class, 'store'])->name('store')->middleware('permission:create jobs');
+    Route::get('/{job}', [JobController::class, 'show'])->name('show');
+    Route::get('/{job}/edit', [JobController::class, 'edit'])->name('edit')->middleware('permission:edit jobs');
+    Route::put('/{job}', [JobController::class, 'update'])->name('update')->middleware('permission:edit jobs');
+    Route::delete('/{job}', [JobController::class, 'destroy'])->name('destroy')->middleware('permission:delete jobs');
+    Route::post('/{job}/publish', [JobController::class, 'publish'])->name('publish')->middleware('permission:publish jobs');
+    Route::post('/{job}/close', [JobController::class, 'close'])->name('close')->middleware('permission:publish jobs');
+    Route::post('/{job}/reopen', [JobController::class, 'reopen'])->name('reopen')->middleware('permission:publish jobs');
 });
 
 require __DIR__.'/auth.php';
