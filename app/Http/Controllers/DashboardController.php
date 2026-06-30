@@ -64,7 +64,9 @@ class DashboardController extends Controller
         $stats = $this->dashboardService->getAlumniStats($user);
         $profile = $this->dashboardService->getAlumniProfile($user);
         $latestNews = $this->dashboardService->getLatestNewsForAlumni(5);
+        $featuredAchievements = $this->dashboardService->getLatestFeaturedAchievements(3);
+        $recentSubmissions = $this->dashboardService->getAlumniRecentSubmissions($user, 5);
 
-        return view('alumni.dashboard', compact('stats', 'profile', 'latestNews'));
+        return view('alumni.dashboard', compact('stats', 'profile', 'latestNews', 'featuredAchievements', 'recentSubmissions'));
     }
 }

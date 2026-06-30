@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\AchievementStatus;
+use App\Models\Achievement;
 use App\Models\Alumni;
 use App\Models\Job;
 use App\Models\LegalizationRequest;
@@ -20,6 +22,10 @@ class DashboardService
             'total_graduation_years' => Alumni::distinct('graduation_year_id')->count('graduation_year_id'),
             'total_tracer_studies' => TracerStudy::count(),
             'total_legalization_requests' => LegalizationRequest::count(),
+            'total_achievements' => Achievement::count(),
+            'published_achievements' => Achievement::published()->count(),
+            'featured_achievements' => Achievement::featured()->count(),
+            'pending_reviews' => Achievement::submitted()->count() + Achievement::underReview()->count(),
         ];
     }
 
@@ -67,6 +73,7 @@ class DashboardService
             'pending_validation' => Alumni::whereNull('user_id')->count(),
             'pending_legalization' => LegalizationRequest::where('status', 'pending')->count(),
             'total_alumni' => Alumni::count(),
+            'pending_reviews' => Achievement::submitted()->count() + Achievement::underReview()->count(),
         ];
     }
 
@@ -84,6 +91,7 @@ class DashboardService
             'total_alumni' => Alumni::count(),
             'total_graduation_years' => Alumni::distinct('graduation_year_id')->count('graduation_year_id'),
             'total_tracer_studies' => TracerStudy::count(),
+            'published_achievements' => Achievement::published()->count(),
         ];
     }
 
@@ -96,18 +104,64 @@ class DashboardService
     {
         $alumni = $user->alumni;
 
+        $achievementStats = [
+            'total_submissions' => 0,
+            'draft' => 0,
+            'submitted' => 0,
+            'under_review' => 0,
+            'needs_revision' => 0,
+            'approved' => 0,
+            'rejected' => 0,
+        ];
+
+        if ($alumni) {
+            $achievementStats['total_submissions'] = $alumni->achievements()->count();
+            $achievementStats['draft'] = $alumni->achievements()->draft()->count();
+            $achievementStats['submitted'] = $alumni->achievements()->submitted()->count();
+            $achievementStats['under_review'] = $alumni->achievements()->underReview()->count();
+            $achievementStats['needs_revision'] = $alumni->achievements()->needsRevision()->count();
+            $achievementStats['approved'] = $alumni->achievements()->approved()->count();
+            $achievementStats['rejected'] = $alumni->achievements()->rejected()->count();
+        }
+
         return [
             'has_profile' => $alumni !== null,
             'tracer_study_status' => $alumni ? $alumni->tracerStudies()->exists() : false,
             'legalization_count' => $alumni ? $alumni->legalizationRequests()->count() : 0,
             'active_vacancies' => Job::active()->count(),
             'latest_news' => News::published()->count(),
+            'published_achievements' => Achievement::published()->count(),
+            'achievement_stats' => $achievementStats,
         ];
     }
 
     public function getLatestNewsForAlumni(int $limit = 5): Collection
     {
         return News::latestPublished($limit)->with('author')->get();
+    }
+
+    public function getLatestFeaturedAchievements(int $limit = 3): Collection
+    {
+        return Achievement::published()
+            ->featured()
+            ->with(['alumni.department', 'alumni.graduationYear'])
+            ->latest('achievement_date')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function getAlumniRecentSubmissions(User $user, int $limit = 5): Collection
+    {
+        $alumni = $user->alumni;
+
+        if (! $alumni) {
+            return collect();
+        }
+
+        return $alumni->achievements()
+            ->latest()
+            ->limit($limit)
+            ->get();
     }
 
     public function getAlumniProfile(User $user): ?array

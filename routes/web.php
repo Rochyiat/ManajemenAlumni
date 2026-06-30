@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AchievementController;
+use App\Http\Controllers\AchievementReviewController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\AlumniExportController;
 use App\Http\Controllers\AlumniImportController;
@@ -8,8 +10,11 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\GraduationYearController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\MyAchievementController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicAchievementController;
 use App\Http\Controllers\PublicJobController;
 use App\Http\Controllers\PublicNewsController;
 use App\Http\Controllers\SchoolClassController;
@@ -17,13 +22,7 @@ use App\Http\Controllers\TracerStudyAdminController;
 use App\Http\Controllers\TracerStudyController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->intended(route('dashboard'));
-    }
-
-    return redirect()->route('login');
-});
+Route::get('/', LandingController::class)->name('landing');
 
 Route::middleware(['auth', 'is_active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -134,6 +133,12 @@ Route::middleware(['auth', 'is_active'])->name('public-news.')->group(function (
     Route::get('/news/{news:slug}', [PublicNewsController::class, 'show'])->name('show');
 });
 
+// Alumni Achievements: Public (No Auth Required for Landing Page)
+Route::name('public-achievements.')->group(function () {
+    Route::get('/achievements', [PublicAchievementController::class, 'index'])->name('index');
+    Route::get('/achievements/{achievement:slug}', [PublicAchievementController::class, 'show'])->name('show');
+});
+
 // News: Admin Management
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view news'])->prefix('admin/news')->name('news.')->group(function () {
     Route::get('/', [NewsController::class, 'index'])->name('index');
@@ -148,6 +153,42 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     Route::post('/{news}/archive', [NewsController::class, 'archive'])->name('archive')->middleware('permission:publish news');
 });
 
+// Alumni Achievements: Alumni Self-Service (Submit & Manage Own Achievements)
+Route::middleware(['auth', 'is_active', 'role:Alumni'])->name('my-achievements.')->prefix('my-achievements')->group(function () {
+    Route::get('/', [MyAchievementController::class, 'index'])->name('index');
+    Route::get('/create', [MyAchievementController::class, 'create'])->name('create');
+    Route::post('/', [MyAchievementController::class, 'store'])->name('store');
+    Route::get('/{myAchievement}', [MyAchievementController::class, 'show'])->name('show');
+    Route::get('/{myAchievement}/edit', [MyAchievementController::class, 'edit'])->name('edit');
+    Route::put('/{myAchievement}', [MyAchievementController::class, 'update'])->name('update');
+    Route::post('/{myAchievement}/submit', [MyAchievementController::class, 'submit'])->name('submit');
+    Route::delete('/{myAchievement}', [MyAchievementController::class, 'destroy'])->name('destroy');
+});
+
+// Alumni Achievements: Admin Management (Full CRUD + Publish)
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view achievements'])->prefix('admin/achievements')->name('achievements.')->group(function () {
+    Route::get('/', [AchievementController::class, 'index'])->name('index');
+    Route::get('/create', [AchievementController::class, 'create'])->name('create')->middleware('permission:create achievements');
+    Route::post('/', [AchievementController::class, 'store'])->name('store')->middleware('permission:create achievements');
+    Route::get('/{achievement}', [AchievementController::class, 'show'])->name('show');
+    Route::get('/{achievement}/edit', [AchievementController::class, 'edit'])->name('edit')->middleware('permission:edit achievements');
+    Route::put('/{achievement}', [AchievementController::class, 'update'])->name('update')->middleware('permission:edit achievements');
+    Route::delete('/{achievement}', [AchievementController::class, 'destroy'])->name('destroy')->middleware('permission:delete achievements');
+    Route::post('/{achievement}/toggle-featured', [AchievementController::class, 'toggleFeatured'])->name('toggle-featured')->middleware('permission:edit achievements');
+    Route::post('/{achievement}/toggle-published', [AchievementController::class, 'togglePublished'])->name('toggle-published')->middleware('permission:publish achievements');
+    Route::post('/{achievement}/archive', [AchievementController::class, 'archive'])->name('archive')->middleware('permission:publish achievements');
+});
+
+// Alumni Achievements: Review Panel (Operator/Admin)
+Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:view achievements'])->prefix('admin/achievement-reviews')->name('achievement-reviews.')->group(function () {
+    Route::get('/', [AchievementReviewController::class, 'index'])->name('index');
+    Route::get('/{achievement}', [AchievementReviewController::class, 'show'])->name('show');
+    Route::post('/{achievement}/start-review', [AchievementReviewController::class, 'startReview'])->name('start-review');
+    Route::post('/{achievement}/request-revision', [AchievementReviewController::class, 'requestRevision'])->name('request-revision');
+    Route::post('/{achievement}/approve', [AchievementReviewController::class, 'approve'])->name('approve');
+    Route::post('/{achievement}/reject', [AchievementReviewController::class, 'reject'])->name('reject');
+});
+
 // TinyMCE Image Upload
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:create news'])->post('/admin/news/tinymce-upload', function () {
     if (! request()->hasFile('file')) {
@@ -158,7 +199,7 @@ Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permissi
     $path = $file->store('news/tinymce', 'public');
 
     return response()->json([
-        'location' => Storage::disk('public')->url($path),
+        'location' => \Storage::disk('public')->url($path),
     ]);
 })->name('tinymce.upload');
 

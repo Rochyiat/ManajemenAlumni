@@ -84,6 +84,11 @@ class Alumni extends Model
         return $this->hasMany(LegalizationRequest::class);
     }
 
+    public function achievements(): HasMany
+    {
+        return $this->hasMany(Achievement::class);
+    }
+
     public function getProfilePhotoUrlAttribute(): ?string
     {
         if ($this->profile_photo) {

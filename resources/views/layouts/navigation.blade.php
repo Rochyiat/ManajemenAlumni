@@ -72,6 +72,15 @@
                                 {{ __('News') }}
                             </x-nav-link>
                         @endcan
+
+                        @can('view achievements')
+                            <x-nav-link :href="route('achievements.index')" :active="request()->routeIs('achievements.*')">
+                                {{ __('Alumni Achievements') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('achievement-reviews.index')" :active="request()->routeIs('achievement-reviews.*')">
+                                {{ __('Review Panel') }}
+                            </x-nav-link>
+                        @endcan
                     @endif
 
                     @if(Auth::user()->hasRole('Kepala Sekolah'))
@@ -83,6 +92,9 @@
                                 {{ __('News') }}
                             </x-nav-link>
                         @endcan
+                        <x-nav-link :href="route('public-achievements.index')" :active="request()->routeIs('public-achievements.*')">
+                            {{ __('Alumni Achievements') }}
+                        </x-nav-link>
                     @endif
 
                     @if(Auth::user()->hasRole('Alumni'))
@@ -100,6 +112,12 @@
                                 {{ __('News') }}
                             </x-nav-link>
                         @endcan
+                        <x-nav-link :href="route('my-achievements.index')" :active="request()->routeIs('my-achievements.*')">
+                            {{ __('My Achievements') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('public-achievements.index')" :active="request()->routeIs('public-achievements.*')">
+                            {{ __('All Achievements') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -188,6 +206,14 @@
                         {{ __('News') }}
                     </x-responsive-nav-link>
                 @endcan
+                @can('view achievements')
+                    <x-responsive-nav-link :href="route('achievements.index')" :active="request()->routeIs('achievements.*')">
+                        {{ __('Alumni Achievements') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('achievement-reviews.index')" :active="request()->routeIs('achievement-reviews.*')">
+                        {{ __('Review Panel') }}
+                    </x-responsive-nav-link>
+                @endcan
             @endif
 
             @if(Auth::user()->hasRole('Kepala Sekolah'))
@@ -199,6 +225,9 @@
                         {{ __('News') }}
                     </x-responsive-nav-link>
                 @endcan
+                <x-responsive-nav-link :href="route('public-achievements.index')" :active="request()->routeIs('public-achievements.*')">
+                    {{ __('Alumni Achievements') }}
+                </x-responsive-nav-link>
             @endif
 
             @if(Auth::user()->hasRole('Alumni'))
@@ -216,6 +245,12 @@
                         {{ __('News') }}
                     </x-responsive-nav-link>
                 @endcan
+                <x-responsive-nav-link :href="route('my-achievements.index')" :active="request()->routeIs('my-achievements.*')">
+                    {{ __('My Achievements') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('public-achievements.index')" :active="request()->routeIs('public-achievements.*')">
+                    {{ __('All Achievements') }}
+                </x-responsive-nav-link>
             @endif
         </div>
 

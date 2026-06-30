@@ -53,6 +53,21 @@ class User extends Authenticatable
         return $this->hasMany(News::class, 'author_id');
     }
 
+    public function createdAchievements(): HasMany
+    {
+        return $this->hasMany(Achievement::class, 'created_by');
+    }
+
+    public function reviewedAchievements(): HasMany
+    {
+        return $this->hasMany(Achievement::class, 'reviewed_by');
+    }
+
+    public function publishedAchievements(): HasMany
+    {
+        return $this->hasMany(Achievement::class, 'published_by');
+    }
+
     protected function casts(): array
     {
         return [
