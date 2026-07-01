@@ -367,7 +367,7 @@
                                 data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
                     <div class="modal-body py-3">
-                        <p class="small mb-0">
+                        <p class="small mb-0 text-break">
                             Apakah Anda yakin ingin menghapus permohonan
                             <strong>{{ $item->request_number }}</strong>?
                             Tindakan ini tidak dapat dibatalkan.

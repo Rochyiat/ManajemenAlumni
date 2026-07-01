@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AchievementLevel;
 use App\Enums\AchievementStatus;
 use App\Enums\AchievementType;
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 
 class Achievement extends Model
 {
+    use HasFactory, Auditable;
     use HasFactory;
 
     protected $fillable = [

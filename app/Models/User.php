@@ -68,6 +68,11 @@ class User extends Authenticatable
         return $this->hasMany(Achievement::class, 'published_by');
     }
 
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
     protected function casts(): array
     {
         return [

@@ -140,16 +140,24 @@
 
     {{-- Delete Modal --}}
     <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content">
-                <div class="modal-body text-center py-4">
-                    <i class="bi bi-exclamation-triangle text-danger" style="font-size:2.5rem;"></i>
-                    <h6 class="fw-semibold mt-2 mb-1">Hapus Permintaan?</h6>
-                    <p class="small text-muted mb-0">Tindakan ini tidak dapat dibatalkan.</p>
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:12px;border:none;">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-semibold text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Hapus Permintaan
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+                <div class="modal-body py-3">
+                    <p class="small mb-0 text-break">
+                        Apakah Anda yakin ingin menghapus permintaan
+                        <strong>{{ $legalization->request_number }}</strong>?
+                        Tindakan ini tidak dapat dibatalkan.
+                    </p>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
                     <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
-                    <form action="{{ route('admin-legalizations.destroy', $legalization) }}" method="POST">
+                    <form action="{{ route('admin-legalizations.destroy', $legalization) }}" method="POST" class="d-inline">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1">

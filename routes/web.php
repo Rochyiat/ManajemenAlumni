@@ -7,6 +7,7 @@ use App\Http\Controllers\AlumniExportController;
 use App\Http\Controllers\AlumniImportController;
 use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\GraduationYearController;
 use App\Http\Controllers\JobController;
@@ -249,6 +250,12 @@ Route::middleware(['auth', 'is_active', 'role:Kepala Sekolah'])->prefix('princip
 
 Route::middleware(['auth', 'is_active', 'role:Alumni'])->prefix('statistics')->name('alumni.statistics.')->group(function () {
     Route::get('/', [\App\Http\Controllers\StatisticsController::class, 'alumni'])->name('index');
+});
+
+// Audit Logs: Admin Only
+Route::middleware(['auth', 'is_active', 'role:Administrator'])->prefix('admin/audit-logs')->name('admin.audit-logs.')->group(function () {
+    Route::get('/', [AuditLogController::class, 'index'])->name('index');
+    Route::get('/{auditLog}', [AuditLogController::class, 'show'])->name('show');
 });
 
 // Reports: Admin

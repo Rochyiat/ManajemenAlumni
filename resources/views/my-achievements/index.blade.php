@@ -464,7 +464,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
                     <div class="modal-body py-3">
-                        <p class="mb-0 small">
+                        <p class="mb-0 small text-break">
                             Apakah Anda yakin ingin menghapus prestasi
                             <strong>{{ $item->title }}</strong>?
                             Tindakan ini tidak dapat dibatalkan.

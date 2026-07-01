@@ -238,22 +238,28 @@
                                                 <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2"
                                                     data-bs-toggle="modal" data-bs-target="#deleteModal{{ $item->id }}">Delete</button>
 
-                                                <div class="modal fade" id="deleteModal{{ $item->id }}" tabindex="-1">
+                                                <div class="modal fade" id="deleteModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
                                                     <div class="modal-dialog modal-dialog-centered">
-                                                        <div class="modal-content">
-                                                            <div class="modal-header">
-                                                                <h5 class="modal-title">Delete Achievement</h5>
-                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        <div class="modal-content border-0 shadow-sm" style="border-radius:12px;">
+                                                            <div class="modal-header border-0 pb-0">
+                                                                <h5 class="modal-title fw-semibold text-danger fs-6">
+                                                                    <i class="bi bi-exclamation-triangle me-1"></i>Hapus Prestasi
+                                                                </h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                                                             </div>
-                                                            <div class="modal-body">
-                                                                Are you sure you want to delete <strong>{{ $item->title }}</strong>? This action cannot be undone.
+                                                            <div class="modal-body text-break">
+                                                                <p class="small text-secondary mb-0">
+                                                                    Hapus prestasi <strong>{{ $item->title }}</strong>? Tindakan ini tidak dapat dibatalkan.
+                                                                </p>
                                                             </div>
-                                                            <div class="modal-footer">
-                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                            <div class="modal-footer border-0 pt-0">
+                                                                <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Batal</button>
                                                                 <form action="{{ route('achievements.destroy', $item) }}" method="POST" class="d-inline">
                                                                     @csrf
                                                                     @method('DELETE')
-                                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                                    <button type="submit" class="btn btn-danger btn-sm px-3">
+                                                                        <i class="bi bi-trash me-1"></i>Ya, Hapus
+                                                                    </button>
                                                                 </form>
                                                             </div>
                                                         </div>

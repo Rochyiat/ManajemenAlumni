@@ -302,6 +302,15 @@
     @endif
 </a>
 
+@if($isAdmin)
+<a href="{{ route('admin.audit-logs.index') }}"
+   class="sidebar-item {{ $active('admin.audit-logs.*') ? 'active' : '' }}"
+   title="Activity Logs">
+    <i class="bi bi-shield-check si-icon"></i>
+    <span class="si-label">Activity Logs</span>
+</a>
+@endif
+
 <a href="{{ route('profile.edit') }}"
    class="sidebar-item {{ $active('profile.*') ? 'active' : '' }}"
    title="Pengaturan Akun">

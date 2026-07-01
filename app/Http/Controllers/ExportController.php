@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AuditLogService;
 use App\Services\ExportService;
 use App\Services\Reports\AchievementReportService;
 use App\Services\Reports\AlumniReportService;
@@ -95,6 +96,12 @@ class ExportController extends Controller
         };
 
         $filename = $type . '-report-' . now()->format('Y-m-d');
+
+        AuditLogService::log(
+            'Reports',
+            'EXPORT',
+            "Exported {$title} as " . strtoupper($format),
+        );
 
         if ($format === 'pdf') {
             return $this->exportService->exportPdf($title, $headers, $rows, $filename, $summary, $filters);
