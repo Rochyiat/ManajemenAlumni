@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\LegalizationStatus;
 use App\Models\LegalizationRequest;
+use App\Models\User;
+use App\Notifications\NewLegalizationRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -73,11 +75,18 @@ class LegalizationService
         }
 
         $request->update([
-            'status' => LegalizationStatus::Submitted,
+            'status'       => LegalizationStatus::Submitted,
             'submitted_at' => now(),
         ]);
 
-        return $request->fresh();
+        $fresh = $request->fresh(['alumni']);
+
+        // Notify all Administrators and Operators
+        User::role(['Administrator', 'Operator'])->each(
+            fn ($user) => $user->notify(new NewLegalizationRequest($fresh))
+        );
+
+        return $fresh;
     }
 
     public function cancelRequest(LegalizationRequest $request): LegalizationRequest

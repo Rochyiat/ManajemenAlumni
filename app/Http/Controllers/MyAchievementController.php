@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SubmitAchievementRequest;
 use App\Models\Achievement;
+use App\Models\User;
+use App\Notifications\NewAchievementSubmitted;
 use App\Services\AchievementService;
 use App\Services\AchievementSubmissionService;
 use Illuminate\Http\RedirectResponse;
@@ -73,6 +75,12 @@ class MyAchievementController extends Controller
     public function submit(Achievement $myAchievement): RedirectResponse
     {
         $this->submissionService->submitForReview($myAchievement);
+
+        // Notify all operators and admins
+        $myAchievement->loadMissing('alumni');
+        User::role(['Administrator', 'Operator'])->each(
+            fn ($user) => $user->notify(new NewAchievementSubmitted($myAchievement))
+        );
 
         return redirect()->route('my-achievements.show', $myAchievement)
             ->with('success', 'Achievement submitted for review successfully.');

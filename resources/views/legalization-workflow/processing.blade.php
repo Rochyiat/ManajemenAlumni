@@ -1,88 +1,123 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Legalization - Processing Queue') }}
-            </h2>
-            <a href="{{ route('legalization-workflow.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                ← {{ __('Pending Review') }}
-            </a>
+    <x-slot name="pageTitle">Legalization - Processing Queue</x-slot>
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-gear me-2 text-primary"></i>Processing Queue
+        </h5>
+        <a href="{{ route('legalization-workflow.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Pending Review
+        </a>
+    </div>
+
+    {{-- Stats --}}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-warning">{{ $stats['pending_verification'] }}</div>
+                    <span class="small text-muted">Pending Verification</span>
+                </div>
+            </div>
         </div>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-yellow-600">{{ $stats['pending_verification'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Pending Verification</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-blue-600">{{ $stats['processing'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Processing</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-green-600">{{ $stats['ready_for_pickup'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Ready for Pickup</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-purple-600">{{ $stats['completed_today'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Completed Today</div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-info">{{ $stats['processing'] }}</div>
+                    <span class="small text-muted">Processing</span>
                 </div>
             </div>
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 mb-6">
-                <form action="{{ route('legalization-workflow.processing') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search number, name..."
-                        class="flex-1 border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                        {{ __('Filter') }}
-                    </button>
-                </form>
-            </div>
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    <h3 class="text-lg font-medium mb-4">Processing Queue ({{ $requests->total() }})</h3>
-                    @if($requests->count() > 0)
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                <thead class="bg-gray-50 dark:bg-gray-700">
-                                    <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Request #</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Alumni</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Document</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Verified</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Status</th>
-                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                    @foreach($requests as $req)
-                                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">{{ $req->request_number }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $req->alumni?->full_name ?? '-' }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $req->document_type_label }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $req->verified_at?->format('d M Y') ?? '-' }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap">
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $req->status_badge_class }}">
-                                                    {{ $req->status_label }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-right text-sm">
-                                                <a href="{{ route('legalization-workflow.show', $req) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">View</a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="mt-4">{{ $requests->links() }}</div>
-                    @else
-                        <p class="text-gray-500 dark:text-gray-400 text-center py-8">No requests in processing queue.</p>
-                    @endif
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-success">{{ $stats['ready_for_pickup'] }}</div>
+                    <span class="small text-muted">Ready for Pickup</span>
                 </div>
             </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-primary">{{ $stats['completed_today'] }}</div>
+                    <span class="small text-muted">Completed Today</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Filter --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <form method="GET" action="{{ route('legalization-workflow.processing') }}">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Request number, name..." class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                        @if(request('search'))
+                            <a href="{{ route('legalization-workflow.processing') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-x-lg"></i> Clear
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Table --}}
+    <div class="card border-0 shadow-sm" style="border-radius:12px;">
+        <div class="card-body p-0">
+            @if($requests->isEmpty())
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2" style="opacity:.25;"></i>
+                    <h6 class="fw-semibold mb-1">No requests in processing queue.</h6>
+                    <p class="small mb-0">Verified documents will appear here.</p>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle" style="font-size:.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Request #</th>
+                                <th>Alumni</th>
+                                <th>Document</th>
+                                <th>Verified</th>
+                                <th>Status</th>
+                                <th class="pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($requests as $req)
+                                <tr>
+                                    <td class="ps-4 text-nowrap">{{ $req->request_number }}</td>
+                                    <td class="text-nowrap">{{ $req->alumni?->full_name ?? '-' }}</td>
+                                    <td class="text-nowrap">{{ $req->document_type_label }}</td>
+                                    <td class="text-nowrap text-muted">{{ $req->verified_at?->format('d M Y') ?? '-' }}</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border fw-normal">{{ $req->status_label }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('legalization-workflow.show', $req) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @if($requests->hasPages())
+                    <div class="p-3 border-top">
+                        {{ $requests->links() }}
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 </x-app-layout>

@@ -1,71 +1,63 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Add Class') }}
-        </h2>
+        <h2 class="h5 mb-0 fw-semibold">{{ __('Add Class') }}</h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <form method="POST" action="{{ route('classes.store') }}">
-                        @csrf
+    <div class="container-fluid py-3">
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-body">
+                <form method="POST" action="{{ route('classes.store') }}">
+                    @csrf
 
-                        <div class="mb-4">
-                            <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Class Name *</label>
-                            <input type="text" name="name" id="name" value="{{ old('name') }}"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
-                                required maxlength="100">
-                            @error('name')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Class Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" id="name" value="{{ old('name') }}"
+                            class="form-control @error('name') is-invalid @enderror"
+                            required maxlength="100">
+                        @error('name')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                        <div class="mb-4">
-                            <label for="department_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Department *</label>
-                            <select name="department_id" id="department_id"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
-                                required>
-                                <option value="">Select Department</option>
-                                @foreach($departments as $department)
-                                    <option value="{{ $department->id }}" {{ old('department_id') == $department->id ? 'selected' : '' }}>
-                                        {{ $department->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('department_id')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                    <div class="mb-3">
+                        <label for="department_id" class="form-label">Department <span class="text-danger">*</span></label>
+                        <select name="department_id" id="department_id"
+                            class="form-select @error('department_id') is-invalid @enderror"
+                            required>
+                            <option value="">Select Department</option>
+                            @foreach($departments as $department)
+                                <option value="{{ $department->id }}" {{ old('department_id') == $department->id ? 'selected' : '' }}>
+                                    {{ $department->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('department_id')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                        <div class="mb-4">
-                            <label for="graduation_year_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Graduation Year *</label>
-                            <select name="graduation_year_id" id="graduation_year_id"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
-                                required>
-                                <option value="">Select Graduation Year</option>
-                                @foreach($graduationYears as $graduationYear)
-                                    <option value="{{ $graduationYear->id }}" {{ old('graduation_year_id') == $graduationYear->id ? 'selected' : '' }}>
-                                        {{ $graduationYear->year }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('graduation_year_id')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                    <div class="mb-3">
+                        <label for="graduation_year_id" class="form-label">Graduation Year <span class="text-danger">*</span></label>
+                        <select name="graduation_year_id" id="graduation_year_id"
+                            class="form-select @error('graduation_year_id') is-invalid @enderror"
+                            required>
+                            <option value="">Select Graduation Year</option>
+                            @foreach($graduationYears as $graduationYear)
+                                <option value="{{ $graduationYear->id }}" {{ old('graduation_year_id') == $graduationYear->id ? 'selected' : '' }}>
+                                    {{ $graduationYear->year }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('graduation_year_id')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                        <div class="flex items-center justify-end mt-6">
-                            <a href="{{ route('classes.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 mr-3">
-                                Cancel
-                            </a>
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
-                                Save
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                    <div class="d-flex align-items-center justify-content-end gap-2 mt-4">
+                        <a href="{{ route('classes.index') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

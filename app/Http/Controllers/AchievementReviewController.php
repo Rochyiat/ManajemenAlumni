@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReviewAchievementRequest;
 use App\Models\Achievement;
+use App\Notifications\AchievementApproved;
+use App\Notifications\AchievementNeedsRevision;
+use App\Notifications\AchievementRejected;
 use App\Services\AchievementReviewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -46,6 +49,12 @@ class AchievementReviewController extends Controller
     {
         $this->reviewService->requestRevision($achievement, $request->validated()['review_notes']);
 
+        // Notify the alumni
+        $achievement->loadMissing('alumni.user');
+        if ($user = $achievement->alumni?->user) {
+            $user->notify(new AchievementNeedsRevision($achievement));
+        }
+
         return redirect()->route('achievement-reviews.show', $achievement)
             ->with('success', 'Revision requested successfully.');
     }
@@ -54,6 +63,12 @@ class AchievementReviewController extends Controller
     {
         $this->reviewService->approve($achievement);
 
+        // Notify the alumni
+        $achievement->loadMissing('alumni.user');
+        if ($user = $achievement->alumni?->user) {
+            $user->notify(new AchievementApproved($achievement));
+        }
+
         return redirect()->route('achievement-reviews.show', $achievement)
             ->with('success', 'Achievement approved successfully.');
     }
@@ -61,6 +76,12 @@ class AchievementReviewController extends Controller
     public function reject(Achievement $achievement, ReviewAchievementRequest $request): RedirectResponse
     {
         $this->reviewService->reject($achievement, $request->validated()['review_notes']);
+
+        // Notify the alumni
+        $achievement->loadMissing('alumni.user');
+        if ($user = $achievement->alumni?->user) {
+            $user->notify(new AchievementRejected($achievement));
+        }
 
         return redirect()->route('achievement-reviews.show', $achievement)
             ->with('success', 'Achievement rejected successfully.');

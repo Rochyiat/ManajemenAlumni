@@ -1,8 +1,10 @@
 @props(['title', 'id', 'type' => 'bar', 'height' => '300'])
 
-<div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">{{ $title }}</h3>
-    <div style="position: relative; height: {{ $height }}px;">
-        <canvas id="{{ $id }}"></canvas>
+<div class="card shadow-sm h-100 border-0" style="border-radius:12px;">
+    <div class="card-body">
+        <h6 class="fw-semibold mb-3">{{ $title }}</h6>
+        <div style="position:relative; height:{{ $height }}px;">
+            <canvas id="{{ $id }}"></canvas>
+        </div>
     </div>
 </div>

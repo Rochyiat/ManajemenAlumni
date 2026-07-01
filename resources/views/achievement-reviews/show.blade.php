@@ -1,151 +1,166 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Review Achievement') }}
-            </h2>
-            <a href="{{ route('achievement-reviews.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                {{ __('Back to List') }}
-            </a>
+    <x-slot name="pageTitle">Review Achievement</x-slot>
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-search me-2 text-primary"></i>Review Achievement
+        </h5>
+        <a href="{{ route('achievement-reviews.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+    </div>
+
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" style="border-radius:10px; font-size:.83rem;" role="alert">
+            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
         </div>
-    </x-slot>
+    @endif
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-green-100 border border-green-300 text-green-700" role="alert">
-                    {{ session('success') }}
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" style="border-radius:10px; font-size:.83rem;" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    {{-- Achievement Detail --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-start justify-content-between mb-4">
+                <h5 class="fw-bold mb-0">{{ $achievement->title }}</h5>
+                <span class="badge bg-light text-dark border fw-normal ms-2">{{ $achievement->status_label }}</span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <span class="small text-muted d-block">Alumni</span>
+                    <span class="fw-semibold text-dark">{{ $achievement->alumni?->full_name ?? '-' }}</span>
+                </div>
+                <div class="col-md-6">
+                    <span class="small text-muted d-block">Submitted By</span>
+                    <span class="fw-semibold text-dark">{{ $achievement->creator?->name ?? '-' }}</span>
+                </div>
+                <div class="col-md-6">
+                    <span class="small text-muted d-block">Type</span>
+                    <span class="badge bg-light text-dark border fw-normal mt-1">{{ $achievement->type_label }}</span>
+                </div>
+                <div class="col-md-6">
+                    <span class="small text-muted d-block">Level</span>
+                    <span class="badge bg-light text-dark border fw-normal mt-1">{{ $achievement->level_label }}</span>
+                </div>
+                <div class="col-md-6">
+                    <span class="small text-muted d-block">Organization</span>
+                    <span class="fw-semibold text-dark">{{ $achievement->organization ?? '-' }}</span>
+                </div>
+                <div class="col-md-6">
+                    <span class="small text-muted d-block">Date</span>
+                    <span class="fw-semibold text-dark">{{ $achievement->achievement_date?->format('M d, Y') ?? $achievement->year ?? '-' }}</span>
+                </div>
+            </div>
+
+            @if($achievement->description)
+                <div class="mb-4">
+                    <span class="small text-muted d-block mb-1">Description</span>
+                    <p class="text-dark mb-0" style="white-space:pre-wrap;">{{ $achievement->description }}</p>
                 </div>
             @endif
 
-            @if(session('error'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-red-100 border border-red-300 text-red-700" role="alert">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">{{ $achievement->title }}</h3>
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $achievement->status_badge }}">
-                        {{ $achievement->status_label }}
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Alumni</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->alumni?->full_name ?? '-' }}</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Submitted By</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->creator?->name ?? '-' }}</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Type</label>
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $achievement->type_badge }}">
-                            {{ $achievement->type_label }}
-                        </span>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Level</label>
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $achievement->level_badge }}">
-                            {{ $achievement->level_label }}
-                        </span>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Organization</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->organization ?? '-' }}</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Date</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->achievement_date?->format('M d, Y') ?? $achievement->year ?? '-' }}</p>
-                    </div>
-                </div>
-
-                @if($achievement->description)
-                    <div class="mb-6">
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Description</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100 whitespace-pre-wrap">{{ $achievement->description }}</p>
+            <div class="row g-3">
+                @if($achievement->photo)
+                    <div class="col-md-6">
+                        <span class="small text-muted d-block mb-1">Photo</span>
+                        <img src="{{ $achievement->photo_url }}" alt="{{ $achievement->title }}" class="img-fluid rounded" style="max-height:200px;object-fit:cover;">
                     </div>
                 @endif
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    @if($achievement->photo)
-                        <div>
-                            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Photo</label>
-                            <img src="{{ $achievement->photo_url }}" alt="{{ $achievement->title }}" class="h-48 w-full rounded object-cover">
-                        </div>
-                    @endif
-                    @if($achievement->evidence_file)
-                        <div>
-                            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Evidence</label>
-                            <a href="{{ $achievement->evidence_file_url }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                View Evidence File
-                            </a>
-                        </div>
-                    @endif
-                </div>
-
-                @if($achievement->review_notes)
-                    <div class="p-4 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-md mb-6">
-                        <h4 class="text-sm font-medium text-orange-800 dark:text-orange-200 mb-1">Previous Review Notes</h4>
-                        <p class="text-sm text-orange-700 dark:text-orange-300">{{ $achievement->review_notes }}</p>
+                @if($achievement->evidence_file)
+                    <div class="col-md-6">
+                        <span class="small text-muted d-block mb-1">Evidence</span>
+                        <a href="{{ $achievement->evidence_file_url }}" target="_blank" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-eye"></i> View Evidence File
+                        </a>
                     </div>
                 @endif
             </div>
 
-            @if($achievement->isReviewable())
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Review Actions</h3>
-
-                    @if($achievement->status->value === 'submitted')
-                        <form action="{{ route('achievement-reviews.start-review', $achievement) }}" method="POST" class="mb-4">
-                            @csrf
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-yellow-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                {{ __('Start Review') }}
-                            </button>
-                        </form>
-                    @endif
-
-                    <form action="{{ route('achievement-reviews.approve', $achievement) }}" method="POST" class="mb-4">
-                        @csrf
-                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                            {{ __('Approve') }}
-                        </button>
-                    </form>
-
-                    <form action="{{ route('achievement-reviews.request-revision', $achievement) }}" method="POST" class="mb-4" x-data="{ showNotes: false }">
-                        @csrf
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Revision Notes *</label>
-                            <textarea name="review_notes" rows="3" placeholder="Please describe what needs to be revised..."
-                                class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm" required>{{ old('review_notes') }}</textarea>
-                            @error('review_notes')
-                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-orange-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                            {{ __('Request Revision') }}
-                        </button>
-                    </form>
-
-                    <form action="{{ route('achievement-reviews.reject', $achievement) }}" method="POST" class="mb-4" x-data="{ showNotes: false }">
-                        @csrf
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Rejection Reason *</label>
-                            <textarea name="review_notes" rows="3" placeholder="Please describe why this achievement is being rejected..."
-                                class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm" required>{{ old('review_notes') }}</textarea>
-                            @error('review_notes')
-                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                            {{ __('Reject') }}
-                        </button>
-                    </form>
+            @if($achievement->review_notes)
+                <div class="alert alert-warning mt-4 mb-0" style="border-radius:10px; font-size:.85rem;">
+                    <i class="bi bi-chat-quote me-1"></i>
+                    <strong>Previous Review Notes:</strong>
+                    <p class="mb-0 mt-1">{{ $achievement->review_notes }}</p>
                 </div>
             @endif
         </div>
     </div>
+
+    {{-- Review Actions --}}
+    @if($achievement->isReviewable())
+        <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold mb-3"><i class="bi bi-pencil-square me-1 text-primary"></i>Review Actions</h6>
+
+                @if($achievement->status->value === 'submitted')
+                    <form action="{{ route('achievement-reviews.start-review', $achievement) }}" method="POST" class="mb-3">
+                        @csrf
+                        <button type="submit" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-play-fill"></i> Start Review
+                        </button>
+                    </form>
+                @endif
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1"
+                            onclick="document.getElementById('approveForm').submit()">
+                        <i class="bi bi-check-lg"></i> Approve
+                    </button>
+                    <button type="button" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1"
+                            data-bs-toggle="collapse" data-bs-target="#revisionPanel" aria-expanded="false">
+                        <i class="bi bi-arrow-counterclockwise"></i> Request Revision
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1"
+                            data-bs-toggle="collapse" data-bs-target="#rejectPanel" aria-expanded="false">
+                        <i class="bi bi-x-lg"></i> Reject
+                    </button>
+                </div>
+
+                {{-- Approve form (hidden, submitted via JS) --}}
+                <form action="{{ route('achievement-reviews.approve', $achievement) }}" method="POST" id="approveForm" class="d-none">
+                    @csrf
+                </form>
+
+                {{-- Accordion wrapper so only one panel is open at a time --}}
+                <div id="reviewAccordion">
+                    {{-- Revision panel --}}
+                    <div class="collapse" id="revisionPanel" data-bs-parent="#reviewAccordion">
+                        <form action="{{ route('achievement-reviews.request-revision', $achievement) }}" method="POST" class="border rounded-3 p-3 mb-2 bg-light">
+                            @csrf
+                            <label class="form-label small fw-semibold">Revision Notes <span class="text-danger">*</span></label>
+                            <textarea name="review_notes" rows="3" placeholder="Please describe what needs to be revised..." class="form-control form-control-sm mb-2" required>{{ old('review_notes') }}</textarea>
+                            @error('review_notes')
+                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                            @enderror
+                            <button type="submit" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-arrow-counterclockwise"></i> Submit Revision Request
+                            </button>
+                        </form>
+                    </div>
+
+                    {{-- Reject panel --}}
+                    <div class="collapse" id="rejectPanel" data-bs-parent="#reviewAccordion">
+                        <form action="{{ route('achievement-reviews.reject', $achievement) }}" method="POST" class="border rounded-3 p-3 mb-2 bg-light">
+                            @csrf
+                            <label class="form-label small fw-semibold">Rejection Reason <span class="text-danger">*</span></label>
+                            <textarea name="review_notes" rows="3" placeholder="Please describe why this achievement is being rejected..." class="form-control form-control-sm mb-2" required>{{ old('review_notes') }}</textarea>
+                            @error('review_notes')
+                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                            @enderror
+                            <button type="submit" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-x-lg"></i> Submit Rejection
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </x-app-layout>

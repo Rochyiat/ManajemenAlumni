@@ -1,21 +1,19 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Create Achievement') }}
-            </h2>
-            <a href="{{ route('achievements.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                {{ __('Back to Achievements') }}
-            </a>
-        </div>
-    </x-slot>
+    <x-slot name="pageTitle">Create Achievement</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <form method="POST" action="{{ route('achievements.store') }}" enctype="multipart/form-data">
-                @csrf
-                @include('achievements._form')
-            </form>
-        </div>
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-plus-circle me-2 text-primary"></i>Create Achievement
+        </h5>
+        <a href="{{ route('achievements.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Back to Achievements
+        </a>
     </div>
+
+    <form method="POST" action="{{ route('achievements.store') }}" enctype="multipart/form-data">
+        @csrf
+        <div class="py-4">
+            @include('achievements._form')
+        </div>
+    </form>
 </x-app-layout>

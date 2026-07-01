@@ -1,240 +1,344 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Alumni Dashboard') }}
-        </h2>
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-mortarboard text-success fs-5"></i>
+            <h1 class="h5 mb-0 fw-semibold">Dashboard Alumni</h1>
+        </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="mb-6">
-                <p class="text-lg text-gray-600 dark:text-gray-400">Hello, {{ Auth::user()->name }}</p>
-                <p class="text-sm text-gray-500 dark:text-gray-500">Welcome to your alumni dashboard.</p>
+    <div class="container-fluid py-3">
+
+        {{-- Welcome Banner --}}
+        <div class="card border-0 mb-4 text-white" style="background: linear-gradient(135deg, #065f46 0%, #059669 50%, #34d399 100%); border-radius: 16px;">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Halo, {{ Auth::user()->name }}! 🎓</h4>
+                    <p class="mb-0 opacity-75" style="font-size:.9rem;">
+                        @if($profile)
+                            {{ $profile['department'] ?? '' }}
+                            @if($profile['graduation_year'] ?? '')
+                                · Angkatan {{ $profile['graduation_year'] }}
+                            @endif
+                        @else
+                            Selamat datang di SIM Alumni
+                        @endif
+                    </p>
+                </div>
+                <div class="d-none d-md-block">
+                    <i class="bi bi-mortarboard" style="font-size: 4.5rem; opacity: .2;"></i>
+                </div>
             </div>
+        </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900">
-                            <svg class="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                            </svg>
+        {{-- Quick Stats --}}
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width:48px;height:48px;background:rgba(59,130,246,.12);">
+                            <i class="bi bi-clipboard-check text-primary"></i>
                         </div>
-                        <div class="ml-3">
-                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Tracer Study</p>
-                            <p class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ $stats['tracer_study_status'] ? 'Completed' : 'Not Filled' }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-full bg-green-100 dark:bg-green-900">
-                            <svg class="h-6 w-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                        </div>
-                        <div class="ml-3">
-                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Legalization</p>
-                            <p class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ $stats['legalization_count'] }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-full bg-yellow-100 dark:bg-yellow-900">
-                            <svg class="h-6 w-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <div class="ml-3">
-                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Vacancies</p>
-                            <p class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ $stats['active_vacancies'] }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-full bg-purple-100 dark:bg-purple-900">
-                            <svg class="h-6 w-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
-                            </svg>
-                        </div>
-                        <div class="ml-3">
-                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">My Submissions</p>
-                            <p class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ $stats['achievement_stats']['total_submissions'] }}</p>
+                        <div>
+                            <div class="fw-bold fs-5 text-dark lh-1">{{ $stats['tracer_study_status'] ? '✓' : '—' }}</div>
+                            <div class="text-muted" style="font-size:.75rem;">Tracer Study</div>
+                            <div class="badge {{ $stats['tracer_study_status'] ? 'bg-success' : 'bg-secondary' }} mt-1" style="font-size:.6rem;">
+                                {{ $stats['tracer_study_status'] ? 'Selesai' : 'Belum Diisi' }}
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Achievement Stats</h3>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                            <p class="text-2xl font-bold text-yellow-600">{{ $stats['achievement_stats']['draft'] }}</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Draft</p>
+            <div class="col-6 col-lg-3">
+                <a href="{{ route('my-legalizations.index') }}" class="card border-0 shadow-sm h-100 text-decoration-none" style="border-radius:12px;">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width:48px;height:48px;background:rgba(16,185,129,.12);">
+                            <i class="bi bi-file-earmark-text text-success"></i>
                         </div>
-                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                            <p class="text-2xl font-bold text-blue-600">{{ $stats['achievement_stats']['submitted'] + $stats['achievement_stats']['under_review'] }}</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Pending Review</p>
-                        </div>
-                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                            <p class="text-2xl font-bold text-orange-600">{{ $stats['achievement_stats']['needs_revision'] }}</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Needs Revision</p>
-                        </div>
-                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                            <p class="text-2xl font-bold text-green-600">{{ $stats['achievement_stats']['approved'] }}</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Approved</p>
+                        <div>
+                            <div class="fw-bold fs-5 text-dark lh-1">{{ $stats['legalization_count'] }}</div>
+                            <div class="text-muted" style="font-size:.75rem;">Legalisir</div>
                         </div>
                     </div>
-                    <div class="mt-4">
-                        <a href="{{ route('my-achievements.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                            {{ __('View My Achievements') }}
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{{ route('public-jobs.index') }}" class="card border-0 shadow-sm h-100 text-decoration-none" style="border-radius:12px;">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width:48px;height:48px;background:rgba(245,158,11,.12);">
+                            <i class="bi bi-briefcase text-warning"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-5 text-dark lh-1">{{ $stats['active_vacancies'] }}</div>
+                            <div class="text-muted" style="font-size:.75rem;">Lowongan Aktif</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{{ route('my-achievements.index') }}" class="card border-0 shadow-sm h-100 text-decoration-none" style="border-radius:12px;">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width:48px;height:48px;background:rgba(139,92,246,.12);">
+                            <i class="bi bi-trophy" style="color:#8b5cf6;"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-5 text-dark lh-1">{{ $stats['achievement_stats']['total_submissions'] }}</div>
+                            <div class="text-muted" style="font-size:.75rem;">Prestasi Saya</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            {{-- Latest Notifications --}}
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
+                    <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
+                        <h6 class="fw-semibold mb-0">
+                            <i class="bi bi-bell me-2 text-primary"></i>Notifikasi
+                            @if($unreadCount > 0)
+                            <span class="badge bg-danger ms-1" style="font-size:.65rem;">{{ $unreadCount }}</span>
+                            @endif
+                        </h6>
+                        <a href="{{ route('notifications.index') }}" class="text-primary" style="font-size:.75rem;">Semua</a>
+                    </div>
+                    <div class="card-body p-0">
+                        @forelse($notifications as $notif)
+                        @php $d = $notif->data; $isUnread = is_null($notif->read_at); @endphp
+                        <form method="POST" action="{{ route('notifications.read', $notif->id) }}">
+                            @csrf
+                            <button type="submit" class="w-100 text-start border-0 bg-transparent p-0">
+                                <div class="d-flex align-items-start gap-2 px-3 py-2 border-bottom {{ $isUnread ? 'bg-primary bg-opacity-5' : '' }}"
+                                     style="cursor:pointer;">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-1"
+                                         style="width:32px;height:32px;font-size:.85rem;background:rgba(59,130,246,.1);color:#3b82f6;">
+                                        <i class="bi {{ $d['icon'] ?? 'bi-bell' }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div class="fw-semibold text-dark" style="font-size:.78rem;">{{ $d['title'] ?? '' }}</div>
+                                        <div class="text-muted text-truncate" style="font-size:.7rem;">{{ $d['message'] ?? '' }}</div>
+                                        <div class="text-muted" style="font-size:.65rem;">{{ $notif->created_at->diffForHumans() }}</div>
+                                    </div>
+                                    @if($isUnread)
+                                    <span class="rounded-circle bg-primary flex-shrink-0" style="width:6px;height:6px;margin-top:8px;"></span>
+                                    @endif
+                                </div>
+                            </button>
+                        </form>
+                        @empty
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-bell-slash fs-3 d-block mb-2"></i>
+                            <small>Tidak ada notifikasi</small>
+                        </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            {{-- Achievement Stats + Legalization --}}
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+                    <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-trophy me-2 text-warning"></i>Prestasi Saya</h6>
+                        <a href="{{ route('my-achievements.index') }}" class="text-primary" style="font-size:.75rem;">Lihat Semua</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2 text-center mb-3">
+                            <div class="col-3">
+                                <div class="rounded-2 p-2" style="background:#f8fafc;">
+                                    <div class="fw-bold text-secondary">{{ $stats['achievement_stats']['draft'] }}</div>
+                                    <div class="text-muted" style="font-size:.65rem;">Draft</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="rounded-2 p-2" style="background:#eff6ff;">
+                                    <div class="fw-bold text-primary">{{ $stats['achievement_stats']['submitted'] + $stats['achievement_stats']['under_review'] }}</div>
+                                    <div class="text-muted" style="font-size:.65rem;">Review</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="rounded-2 p-2" style="background:#fff7ed;">
+                                    <div class="fw-bold text-warning">{{ $stats['achievement_stats']['needs_revision'] }}</div>
+                                    <div class="text-muted" style="font-size:.65rem;">Revisi</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="rounded-2 p-2" style="background:#f0fdf4;">
+                                    <div class="fw-bold text-success">{{ $stats['achievement_stats']['approved'] }}</div>
+                                    <div class="text-muted" style="font-size:.65rem;">Disetujui</div>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{{ route('my-achievements.create') }}" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-plus-circle me-1"></i>Tambah Prestasi
                         </a>
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Profile Summary</h3>
-                    @if($profile)
-                        <div class="space-y-3">
-                            <div>
-                                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Name</p>
-                                <p class="text-sm text-gray-900 dark:text-gray-100">{{ $profile['full_name'] }}</p>
+                <div class="card border-0 shadow-sm" style="border-radius:12px;">
+                    <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-file-earmark-check me-2 text-success"></i>Legalisir Online</h6>
+                        <a href="{{ route('my-legalizations.index') }}" class="text-primary" style="font-size:.75rem;">Lihat Semua</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2 text-center mb-3">
+                            <div class="col-3">
+                                <div class="fw-bold fs-5 text-dark">{{ $stats['legalization_stats']['total'] ?? 0 }}</div>
+                                <div class="text-muted" style="font-size:.65rem;">Total</div>
                             </div>
-                            <div>
-                                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Email</p>
-                                <p class="text-sm text-gray-900 dark:text-gray-100">{{ $profile['email'] }}</p>
+                            <div class="col-3">
+                                <div class="fw-bold fs-5 text-primary">{{ $stats['legalization_stats']['pending'] ?? 0 }}</div>
+                                <div class="text-muted" style="font-size:.65rem;">Pending</div>
                             </div>
-                            <div>
-                                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Department</p>
-                                <p class="text-sm text-gray-900 dark:text-gray-100">{{ $profile['department'] ?? 'N/A' }}</p>
+                            <div class="col-3">
+                                <div class="fw-bold fs-5" style="color:#8b5cf6;">{{ $stats['legalization_stats']['processing'] ?? 0 }}</div>
+                                <div class="text-muted" style="font-size:.65rem;">Proses</div>
                             </div>
-                            <div>
-                                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Graduation Year</p>
-                                <p class="text-sm text-gray-900 dark:text-gray-100">{{ $profile['graduation_year'] ?? 'N/A' }}</p>
+                            <div class="col-3">
+                                <div class="fw-bold fs-5 text-success">{{ $stats['legalization_stats']['completed'] ?? 0 }}</div>
+                                <div class="text-muted" style="font-size:.65rem;">Selesai</div>
                             </div>
                         </div>
-                    @else
-                        <div class="text-center py-4">
-                            <p class="text-sm text-gray-500 dark:text-gray-400">No profile data available.</p>
+                        <a href="{{ route('my-legalizations.create') }}" class="btn btn-outline-success btn-sm w-100">
+                            <i class="bi bi-plus-circle me-1"></i>Ajukan Legalisir
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Profile Summary + Export --}}
+            <div class="col-lg-4">
+                @if($profile)
+                <div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+                    <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-person-circle me-2 text-info"></i>Profil Saya</h6>
+                        <a href="{{ route('alumni-profile.edit') }}" class="text-primary" style="font-size:.75rem;">Edit</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                                 style="width:44px;height:44px;font-size:1.1rem;">
+                                {{ strtoupper(substr($profile['full_name'] ?? 'A', 0, 1)) }}
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-dark" style="font-size:.85rem;">{{ $profile['full_name'] }}</div>
+                                <div class="text-muted" style="font-size:.73rem;">{{ $profile['email'] }}</div>
+                            </div>
                         </div>
-                    @endif
+                        <div class="row g-1">
+                            <div class="col-6">
+                                <div class="text-muted" style="font-size:.68rem;">Jurusan</div>
+                                <div class="fw-semibold" style="font-size:.78rem;">{{ $profile['department'] ?? '—' }}</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted" style="font-size:.68rem;">Angkatan</div>
+                                <div class="fw-semibold" style="font-size:.78rem;">{{ $profile['graduation_year'] ?? '—' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                {{-- Quick Export --}}
+                <div class="card border-0 shadow-sm" style="border-radius:12px;">
+                    <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-download me-2 text-secondary"></i>Export Data Saya</h6>
+                        <a href="{{ route('alumni.reports.index') }}" class="text-primary" style="font-size:.75rem;">Semua Laporan</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="{{ url('/my-export/profile') }}"
+                                   class="d-flex flex-column align-items-center p-2 rounded-2 text-decoration-none text-center"
+                                   style="background:#eff6ff;">
+                                    <i class="bi bi-person-vcard text-primary mb-1"></i>
+                                    <span class="text-primary" style="font-size:.68rem; font-weight:600;">Profil</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{{ url('/my-export/tracer') }}"
+                                   class="d-flex flex-column align-items-center p-2 rounded-2 text-decoration-none text-center"
+                                   style="background:#f0fdf4;">
+                                    <i class="bi bi-clipboard-data text-success mb-1"></i>
+                                    <span class="text-success" style="font-size:.68rem; font-weight:600;">Tracer</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{{ url('/my-export/achievements') }}"
+                                   class="d-flex flex-column align-items-center p-2 rounded-2 text-decoration-none text-center"
+                                   style="background:#fffbeb;">
+                                    <i class="bi bi-trophy text-warning mb-1"></i>
+                                    <span class="text-warning" style="font-size:.68rem; font-weight:600;">Prestasi</span>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{{ url('/my-export/legalization') }}"
+                                   class="d-flex flex-column align-items-center p-2 rounded-2 text-decoration-none text-center"
+                                   style="background:#fef2f2;">
+                                    <i class="bi bi-file-earmark-pdf text-danger mb-1"></i>
+                                    <span class="text-danger" style="font-size:.68rem; font-weight:600;">Legalisir</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Online Legalization</h3>
-                    <a href="{{ route('my-legalizations.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">View All</a>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ $stats['legalization_stats']['total'] ?? 0 }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Total</p>
-                    </div>
-                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <p class="text-2xl font-bold text-blue-600">{{ $stats['legalization_stats']['pending'] ?? 0 }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Pending</p>
-                    </div>
-                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <p class="text-2xl font-bold text-purple-600">{{ $stats['legalization_stats']['processing'] ?? 0 }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Processing</p>
-                    </div>
-                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <p class="text-2xl font-bold text-green-600">{{ $stats['legalization_stats']['completed'] ?? 0 }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Completed</p>
-                    </div>
-                </div>
-                <div>
-                    <a href="{{ route('my-legalizations.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                        {{ __('New Request') }}
-                    </a>
-                </div>
-            </div>
-
-            {{-- ── Quick Personal Reports ── --}}
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">📁 Laporan Saya</h3>
-                    <a href="{{ route('alumni.reports.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Semua Laporan →</a>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <a href="{{ url('/my-export/profile') }}"
-                       class="flex flex-col items-center p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg hover:bg-blue-100 transition text-center">
-                        <span class="text-2xl mb-1">👤</span>
-                        <span class="text-xs font-medium text-blue-700 dark:text-blue-300">Export Profil</span>
-                    </a>
-                    <a href="{{ url('/my-export/tracer') }}"
-                       class="flex flex-col items-center p-4 bg-green-50 dark:bg-green-900/30 rounded-lg hover:bg-green-100 transition text-center">
-                        <span class="text-2xl mb-1">📋</span>
-                        <span class="text-xs font-medium text-green-700 dark:text-green-300">Export Tracer</span>
-                    </a>
-                    <a href="{{ url('/my-export/achievements') }}"
-                       class="flex flex-col items-center p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg hover:bg-yellow-100 transition text-center">
-                        <span class="text-2xl mb-1">🏆</span>
-                        <span class="text-xs font-medium text-yellow-700 dark:text-yellow-300">Export Prestasi</span>
-                    </a>
-                    <a href="{{ url('/my-export/legalization') }}"
-                       class="flex flex-col items-center p-4 bg-red-50 dark:bg-red-900/30 rounded-lg hover:bg-red-100 transition text-center">
-                        <span class="text-2xl mb-1">📄</span>
-                        <span class="text-xs font-medium text-red-700 dark:text-red-300">Export Legalisir</span>
-                    </a>
-                </div>
-            </div>
-
-            @if($recentSubmissions->isNotEmpty())
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Recent Submissions</h3>
-                        <a href="{{ route('my-achievements.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">View All</a>
-                    </div>
-                    <div class="space-y-3">
-                        @foreach($recentSubmissions as $item)
-                            <a href="{{ route('my-achievements.show', $item) }}" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{{ $item->title }}</p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ $item->created_at->format('M d, Y') }}</p>
-                                </div>
-                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->status_badge }}">
-                                    {{ $item->status_label }}
-                                </span>
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            @if($featuredAchievements->isNotEmpty())
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Featured Achievements</h3>
-                        <a href="{{ route('public-achievements.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">View All</a>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        @foreach($featuredAchievements as $item)
-                            <a href="{{ route('public-achievements.show', $item->slug) }}" class="block">
-                                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow duration-200 h-full">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->type_badge }}">
-                                            {{ $item->type_label }}
-                                        </span>
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->level_badge }}">
-                                            {{ $item->level_label }}
-                                        </span>
-                                    </div>
-                                    <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100 line-clamp-2 mb-2">{{ $item->title }}</h4>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ $item->alumni?->full_name ?? 'Unknown' }}</p>
-                                </div>
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
         </div>
+
+        {{-- Recent Submissions + Featured Achievements --}}
+        @if($recentSubmissions->isNotEmpty())
+        <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+            <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
+                <h6 class="fw-semibold mb-0"><i class="bi bi-clock-history me-2 text-warning"></i>Prestasi Terbaru Saya</h6>
+                <a href="{{ route('my-achievements.index') }}" class="text-primary" style="font-size:.75rem;">Lihat Semua</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @foreach($recentSubmissions as $item)
+                    <a href="{{ route('my-achievements.show', $item) }}"
+                       class="list-group-item list-group-item-action d-flex align-items-center justify-content-between px-4 py-2">
+                        <div>
+                            <div class="fw-semibold text-dark" style="font-size:.82rem;">{{ $item->title }}</div>
+                            <div class="text-muted" style="font-size:.72rem;">{{ $item->created_at->format('d M Y') }}</div>
+                        </div>
+                        <span class="badge {{ $item->status_badge }}">{{ $item->status_label }}</span>
+                    </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if($featuredAchievements->isNotEmpty())
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
+                <h6 class="fw-semibold mb-0"><i class="bi bi-star me-2 text-warning"></i>Prestasi Unggulan Alumni</h6>
+                <a href="{{ route('public-achievements.index') }}" class="text-primary" style="font-size:.75rem;">Lihat Semua</a>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @foreach($featuredAchievements as $item)
+                    <div class="col-md-4">
+                        <a href="{{ route('public-achievements.show', $item->slug) }}" class="card border shadow-sm h-100 text-decoration-none" style="border-radius:10px; transition: box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
+                            <div class="card-body p-3">
+                                <div class="d-flex gap-1 mb-2">
+                                    <span class="badge {{ $item->type_badge }}">{{ $item->type_label }}</span>
+                                    <span class="badge {{ $item->level_badge }}">{{ $item->level_label }}</span>
+                                </div>
+                                <h6 class="card-title fw-semibold text-dark" style="font-size:.82rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">{{ $item->title }}</h6>
+                                <p class="text-muted mb-0" style="font-size:.73rem;">{{ $item->alumni?->full_name ?? '—' }}</p>
+                            </div>
+                        </a>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        @endif
+
     </div>
 </x-app-layout>

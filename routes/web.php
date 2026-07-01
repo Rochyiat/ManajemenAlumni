@@ -291,6 +291,15 @@ Route::middleware(['auth', 'is_active', 'role:Alumni'])->group(function () {
         ->name('export.personal');
 });
 
+// Notifications
+Route::middleware(['auth', 'is_active'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index'])->name('index');
+    Route::get('/dropdown', [\App\Http\Controllers\NotificationController::class, 'dropdown'])->name('dropdown');
+    Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('read');
+    Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllRead'])->name('mark-all-read');
+    Route::delete('/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('destroy');
+});
+
 // TinyMCE Image Upload
 Route::middleware(['auth', 'is_active', 'role:Administrator,Operator', 'permission:create news'])->post('/admin/news/tinymce-upload', function () {
     if (! request()->hasFile('file')) {

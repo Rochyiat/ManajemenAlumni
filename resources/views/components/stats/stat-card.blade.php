@@ -1,32 +1,40 @@
-@props(['title', 'value', 'icon' => '📊', 'color' => 'blue', 'link' => null, 'subtitle' => null])
+@props(['title', 'value', 'icon' => '📊', 'color' => 'primary', 'link' => null, 'subtitle' => null])
 
 @php
-    $colorClasses = [
-        'blue' => 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400',
-        'green' => 'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400',
-        'yellow' => 'bg-yellow-100 dark:bg-yellow-900 text-yellow-600 dark:text-yellow-400',
-        'purple' => 'bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-400',
-        'red' => 'bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400',
-        'indigo' => 'bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400',
-        'pink' => 'bg-pink-100 dark:bg-pink-900 text-pink-600 dark:text-pink-400',
-        'gray' => 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400',
+    $map = [
+        'blue'      => ['hex' => '#0d6efd', 'bs' => 'primary'],
+        'green'     => ['hex' => '#198754', 'bs' => 'success'],
+        'yellow'    => ['hex' => '#ffc107', 'bs' => 'warning'],
+        'purple'    => ['hex' => '#6f42c1', 'bs' => 'primary'],
+        'red'       => ['hex' => '#dc3545', 'bs' => 'danger'],
+        'indigo'    => ['hex' => '#6610f2', 'bs' => 'primary'],
+        'pink'      => ['hex' => '#d63384', 'bs' => 'danger'],
+        'gray'      => ['hex' => '#6c757d', 'bs' => 'secondary'],
+        'primary'   => ['hex' => '#0d6efd', 'bs' => 'primary'],
+        'success'   => ['hex' => '#198754', 'bs' => 'success'],
+        'warning'   => ['hex' => '#ffc107', 'bs' => 'warning'],
+        'danger'    => ['hex' => '#dc3545', 'bs' => 'danger'],
+        'secondary' => ['hex' => '#6c757d', 'bs' => 'secondary'],
+        'info'      => ['hex' => '#0dcaf0', 'bs' => 'info'],
     ];
+    $c = $map[$color] ?? $map['primary'];
 @endphp
 
-<div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-    <div class="flex items-center">
-        <div class="p-3 rounded-full {{ $colorClasses[$color] ?? $colorClasses['blue'] }}">
-            <span class="text-2xl">{{ $icon }}</span>
+<div class="card shadow-sm h-100 border-0" style="border-radius:12px;">
+    <div class="card-body d-flex align-items-center gap-3">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+             style="width:48px;height:48px;font-size:1.4rem;background:{{ $c['hex'] }}1A;color:{{ $c['hex'] }};">
+            {{ $icon }}
         </div>
-        <div class="ml-4 flex-1">
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ $title }}</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ $value }}</p>
+        <div class="flex-grow-1 min-w-0">
+            <p class="text-muted mb-0" style="font-size:.78rem;">{{ $title }}</p>
+            <p class="fw-bold mb-0 text-{{ $c['bs'] }}" style="font-size:1.6rem;line-height:1.2;">{{ $value }}</p>
             @if($subtitle)
-                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ $subtitle }}</p>
+                <p class="text-muted mb-0" style="font-size:.72rem;">{{ $subtitle }}</p>
             @endif
         </div>
         @if($link)
-            <a href="{{ $link }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">View →</a>
+            <a href="{{ $link }}" class="btn btn-link btn-sm text-{{ $c['bs'] }} text-decoration-none flex-shrink-0" style="font-size:.78rem;">View &rarr;</a>
         @endif
     </div>
 </div>

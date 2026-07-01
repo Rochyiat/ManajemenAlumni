@@ -1,85 +1,81 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Achievement Detail') }}
-            </h2>
-            <a href="{{ route('my-achievements.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                {{ __('Back to List') }}
-            </a>
-        </div>
-    </x-slot>
+    <x-slot name="pageTitle">Achievement Detail</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-green-100 border border-green-300 text-green-700" role="alert">
-                    {{ session('success') }}
-                </div>
-            @endif
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-eye me-2 text-primary"></i>{{ __('Achievement Detail') }}
+        </h5>
+        <a href="{{ route('my-achievements.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> {{ __('Back to List') }}
+        </a>
+    </div>
 
-            @if(session('error'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-red-100 border border-red-300 text-red-700" role="alert">
-                    {{ session('error') }}
-                </div>
-            @endif
+    <div class="py-4">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">{{ $achievement->title }}</h3>
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $achievement->status_badge }}">
-                        {{ $achievement->status_label }}
-                    </span>
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+        <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <h5 class="fw-semibold mb-0">{{ $achievement->title }}</h5>
+                    <span class="badge bg-light text-dark border fw-normal">{{ $achievement->status_label }}</span>
                 </div>
 
                 @if($achievement->review_notes)
-                    <div class="mb-4 p-4 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-md">
-                        <h4 class="text-sm font-medium text-orange-800 dark:text-orange-200 mb-1">Review Notes</h4>
-                        <p class="text-sm text-orange-700 dark:text-orange-300">{{ $achievement->review_notes }}</p>
+                    <div class="alert alert-warning mb-4">
+                        <h6 class="fw-semibold mb-1">Review Notes</h6>
+                        <p class="mb-0 small">{{ $achievement->review_notes }}</p>
                     </div>
                 @endif
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Type</label>
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $achievement->type_badge }}">
-                            {{ $achievement->type_label }}
-                        </span>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <dt class="text-muted small">Type</dt>
+                        <dd><span class="badge bg-light text-dark border fw-normal">{{ $achievement->type_label }}</span></dd>
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Level</label>
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $achievement->level_badge }}">
-                            {{ $achievement->level_label }}
-                        </span>
+                    <div class="col-md-6">
+                        <dt class="text-muted small">Level</dt>
+                        <dd><span class="badge bg-light text-dark border fw-normal">{{ $achievement->level_label }}</span></dd>
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Organization</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->organization ?? '-' }}</p>
+                    <div class="col-md-6">
+                        <dt class="text-muted small">Organization</dt>
+                        <dd class="fw-semibold">{{ $achievement->organization ?? '-' }}</dd>
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Date</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->achievement_date?->format('M d, Y') ?? $achievement->year ?? '-' }}</p>
+                    <div class="col-md-6">
+                        <dt class="text-muted small">Date</dt>
+                        <dd class="fw-semibold">{{ $achievement->achievement_date?->format('M d, Y') ?? $achievement->year ?? '-' }}</dd>
                     </div>
                 </div>
 
                 @if($achievement->description)
-                    <div class="mb-6">
-                        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Description</label>
-                        <p class="text-sm text-gray-900 dark:text-gray-100 whitespace-pre-wrap">{{ $achievement->description }}</p>
+                    <div class="mb-4">
+                        <dt class="text-muted small mb-1">Description</dt>
+                        <dd class="mb-0" style="white-space:pre-wrap;">{{ $achievement->description }}</dd>
                     </div>
                 @endif
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="row g-3 mb-4">
                     @if($achievement->photo)
-                        <div>
-                            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Photo</label>
-                            <img src="{{ $achievement->photo_url }}" alt="{{ $achievement->title }}" class="h-48 w-full rounded object-cover">
+                        <div class="col-md-6">
+                            <dt class="text-muted small mb-1">Photo</dt>
+                            <img src="{{ $achievement->photo_url }}" alt="{{ $achievement->title }}" class="img-fluid rounded" style="height:192px;width:100%;object-fit:cover;">
                         </div>
                     @endif
                     @if($achievement->evidence_file)
-                        <div>
-                            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Evidence</label>
-                            <a href="{{ $achievement->evidence_file_url }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                        <div class="col-md-6">
+                            <dt class="text-muted small mb-1">Evidence</dt>
+                            <a href="{{ $achievement->evidence_file_url }}" target="_blank" class="btn btn-outline-secondary btn-sm">
                                 View Evidence File
                             </a>
                         </div>
@@ -87,32 +83,29 @@
                 </div>
 
                 @if($achievement->reviewer)
-                    <div class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Reviewed By</label>
-                                <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->reviewer->name }}</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Reviewed At</label>
-                                <p class="text-sm text-gray-900 dark:text-gray-100">{{ $achievement->reviewed_at?->format('M d, Y H:i') ?? '-' }}</p>
-                            </div>
+                    <hr>
+                    <div class="row g-3 mt-1 mb-3">
+                        <div class="col-md-6">
+                            <dt class="text-muted small">Reviewed By</dt>
+                            <dd class="fw-semibold">{{ $achievement->reviewer->name }}</dd>
+                        </div>
+                        <div class="col-md-6">
+                            <dt class="text-muted small">Reviewed At</dt>
+                            <dd class="fw-semibold">{{ $achievement->reviewed_at?->format('M d, Y H:i') ?? '-' }}</dd>
                         </div>
                     </div>
                 @endif
 
-                <div class="flex justify-end gap-2 mt-6">
+                <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap">
                     @if($achievement->isEditable())
-                        <a href="{{ route('my-achievements.edit', $achievement) }}" class="inline-flex items-center px-4 py-2 bg-yellow-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                        <a href="{{ route('my-achievements.edit', $achievement) }}" class="btn btn-warning btn-sm">
                             {{ __('Edit') }}
                         </a>
                     @endif
                     @if($achievement->isSubmittable())
                         <form action="{{ route('my-achievements.submit', $achievement) }}" method="POST">
                             @csrf
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                {{ __('Submit for Review') }}
-                            </button>
+                            <button type="submit" class="btn btn-success btn-sm">{{ __('Submit for Review') }}</button>
                         </form>
                     @endif
                 </div>

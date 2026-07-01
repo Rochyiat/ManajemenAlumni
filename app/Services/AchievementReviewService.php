@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Enums\AchievementStatus;
 use App\Models\Achievement;
+use App\Notifications\AchievementApproved;
+use App\Notifications\AchievementNeedsRevision;
+use App\Notifications\AchievementRejected;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AchievementReviewService
@@ -43,7 +46,7 @@ class AchievementReviewService
         }
 
         $achievement->update([
-            'status' => AchievementStatus::UnderReview,
+            'status'      => AchievementStatus::UnderReview,
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
         ]);
@@ -58,13 +61,20 @@ class AchievementReviewService
         }
 
         $achievement->update([
-            'status' => AchievementStatus::NeedsRevision,
+            'status'      => AchievementStatus::NeedsRevision,
             'review_notes' => $notes,
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
         ]);
 
-        return $achievement->fresh();
+        $fresh = $achievement->fresh(['alumni.user']);
+
+        // Notify the alumni
+        if ($fresh->alumni?->user) {
+            $fresh->alumni->user->notify(new AchievementNeedsRevision($fresh));
+        }
+
+        return $fresh;
     }
 
     public function approve(Achievement $achievement): Achievement
@@ -74,12 +84,19 @@ class AchievementReviewService
         }
 
         $achievement->update([
-            'status' => AchievementStatus::Approved,
+            'status'      => AchievementStatus::Approved,
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
         ]);
 
-        return $achievement->fresh();
+        $fresh = $achievement->fresh(['alumni.user']);
+
+        // Notify the alumni
+        if ($fresh->alumni?->user) {
+            $fresh->alumni->user->notify(new AchievementApproved($fresh));
+        }
+
+        return $fresh;
     }
 
     public function reject(Achievement $achievement, string $notes): Achievement
@@ -89,23 +106,30 @@ class AchievementReviewService
         }
 
         $achievement->update([
-            'status' => AchievementStatus::Rejected,
+            'status'      => AchievementStatus::Rejected,
             'review_notes' => $notes,
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
         ]);
 
-        return $achievement->fresh();
+        $fresh = $achievement->fresh(['alumni.user']);
+
+        // Notify the alumni
+        if ($fresh->alumni?->user) {
+            $fresh->alumni->user->notify(new AchievementRejected($fresh));
+        }
+
+        return $fresh;
     }
 
     public function getReviewStats(): array
     {
         return [
-            'pending' => Achievement::submitted()->count(),
-            'in_review' => Achievement::underReview()->count(),
+            'pending'        => Achievement::submitted()->count(),
+            'in_review'      => Achievement::underReview()->count(),
             'needs_revision' => Achievement::needsRevision()->count(),
-            'approved' => Achievement::approved()->count(),
-            'rejected' => Achievement::rejected()->count(),
+            'approved'       => Achievement::approved()->count(),
+            'rejected'       => Achievement::rejected()->count(),
         ];
     }
 }

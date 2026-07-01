@@ -1,385 +1,660 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="description" content="School Alumni Management Information System - Connect, grow, and celebrate alumni achievements.">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="School Alumni Management Information System - Connect, grow, and celebrate alumni achievements.">
 
-        <title>{{ config('app.name', 'SIM Alumni') }}</title>
+    <title>{{ config('app.name', 'SIM Alumni') }}</title>
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        body { font-family: 'Figtree', sans-serif; }
 
-        <style>
-            .hero-gradient {
-                background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
-            }
-            .stat-card:hover {
-                transform: translateY(-4px);
-            }
-            .achievement-card:hover, .news-card:hover {
-                transform: translateY(-2px);
-            }
-        </style>
-    </head>
-    <body class="font-sans antialiased bg-gray-50">
-        {{-- Navigation --}}
-        <nav class="bg-white shadow-sm sticky top-0 z-50">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between h-16">
-                    <div class="flex items-center">
-                        <a href="/" class="flex items-center gap-2">
-                            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-                                <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                </svg>
-                            </div>
-                            <span class="text-xl font-bold text-gray-800">{{ config('app.name', 'SIM Alumni') }}</span>
-                        </a>
-                    </div>
+        /* Hero gradient background */
+        .hero-section {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
+        }
 
-                    <div class="hidden sm:flex sm:items-center sm:space-x-4">
-                        <a href="#features" class="text-sm font-medium text-gray-600 hover:text-gray-900 transition">Features</a>
-                        <a href="#achievements" class="text-sm font-medium text-gray-600 hover:text-gray-900 transition">Achievements</a>
-                        <a href="#news" class="text-sm font-medium text-gray-600 hover:text-gray-900 transition">News</a>
+        /* Stat cards hover lift */
+        .stat-card { transition: transform .2s, box-shadow .2s; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12) !important; }
 
-                        @auth
-                            <a href="{{ route('dashboard') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
-                                Dashboard
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
-                                Log In
-                            </a>
-                        @endauth
-                    </div>
+        /* Content cards hover lift */
+        .content-card { transition: transform .2s, box-shadow .2s; }
+        .content-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12) !important; }
 
-                    <div class="flex items-center sm:hidden">
-                        <button x-data="{ open: false }" @click="open = !open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
-                            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                                <path :class="{'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                                <path :class="{'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
+        /* Card image zoom on hover */
+        .card-img-hover { overflow: hidden; }
+        .card-img-hover img { transition: transform .35s ease; }
+        .content-card:hover .card-img-hover img { transform: scale(1.05); }
 
-            <div x-data="{ open: false }" :class="{'block': open, 'hidden': !open}" class="hidden sm:hidden">
-                <div class="pt-2 pb-3 space-y-1 px-4">
-                    <a href="#features" class="block px-3 py-2 text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md">Features</a>
-                    <a href="#achievements" class="block px-3 py-2 text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md">Achievements</a>
-                    <a href="#news" class="block px-3 py-2 text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md">News</a>
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="block px-3 py-2 text-base font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-md">Dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}" class="block px-3 py-2 text-base font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-md">Log In</a>
-                    @endauth
-                </div>
-            </div>
-        </nav>
+        /* Image placeholder */
+        .img-placeholder {
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+        }
 
-        {{-- Hero Section --}}
-        <section class="hero-gradient text-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-                <div class="text-center">
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6">
-                        School Alumni
-                        <span class="text-indigo-300">Management</span>
-                        Information System
-                    </h1>
-                    <p class="text-lg sm:text-xl text-indigo-100 max-w-3xl mx-auto mb-10">
-                        Connect with fellow alumni, track career progress, celebrate achievements, and stay updated with the latest school news. Building a stronger alumni community together.
-                    </p>
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                        @auth
-                            <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center px-8 py-3 bg-white text-indigo-700 font-semibold rounded-lg hover:bg-indigo-50 transition shadow-lg">
-                                Go to Dashboard
-                                <svg class="ml-2 w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-3 bg-white text-indigo-700 font-semibold rounded-lg hover:bg-indigo-50 transition shadow-lg">
-                                Log In
-                                <svg class="ml-2 w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-                            </a>
-                        @endauth
-                    </div>
-                </div>
-            </div>
+        /* CTA section */
+        .cta-section {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
+        }
 
-            <div class="h-16 bg-gradient-to-b from-indigo-600/20 to-transparent"></div>
-        </section>
+        /* Footer */
+        .footer-section { background: #111827; }
 
-        {{-- Stats Section --}}
-        <section class="py-12 bg-white border-b border-gray-100">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-                    <div class="text-center">
-                        <div class="text-3xl sm:text-4xl font-extrabold text-indigo-600">{{ number_format($stats['total_alumni']) }}</div>
-                        <div class="mt-1 text-sm font-medium text-gray-500">Alumni Members</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl sm:text-4xl font-extrabold text-green-600">{{ number_format($stats['total_achievements']) }}</div>
-                        <div class="mt-1 text-sm font-medium text-gray-500">Achievements</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl sm:text-4xl font-extrabold text-purple-600">{{ number_format($stats['featured_achievements']) }}</div>
-                        <div class="mt-1 text-sm font-medium text-gray-500">Featured Stories</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl sm:text-4xl font-extrabold text-amber-600">{{ number_format($stats['total_news']) }}</div>
-                        <div class="mt-1 text-sm font-medium text-gray-500">News Articles</div>
-                    </div>
-                </div>
-            </div>
-        </section>
+        /* Navbar brand icon */
+        .brand-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: #6366f1;
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 700; font-size: .95rem;
+            flex-shrink: 0;
+        }
 
-        {{-- Features Section --}}
-        <section id="features" class="py-20 bg-gray-50">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-16">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Everything You Need</h2>
-                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">A comprehensive platform designed to strengthen the bond between the school and its alumni.</p>
-                </div>
+        /* Section headings */
+        .section-eyebrow {
+            font-size: .78rem; font-weight: 700; letter-spacing: .1em;
+            text-transform: uppercase; color: #6366f1;
+        }
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200">
-                        <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-5">
-                            <svg class="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-3">Alumni Network</h3>
-                        <p class="text-gray-600">Connect with fellow alumni from different graduation years. Build professional relationships and stay in touch with your school community.</p>
-                    </div>
+        /* Feature icon circles */
+        .feature-icon-wrap {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; font-size: 1.35rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
 
-                    <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200">
-                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-5">
-                            <svg class="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-3">Career Portal</h3>
-                        <p class="text-gray-600">Explore job opportunities posted by alumni and partner companies. Find your next career move or hire talented alumni for your organization.</p>
-                    </div>
+{{-- ═══════════════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════════ --}}
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
 
-                    <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200">
-                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-5">
-                            <svg class="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-3">Alumni Achievements</h3>
-                        <p class="text-gray-600">Celebrate the accomplishments of our alumni. From academic excellence to professional success, discover inspiring stories from our community.</p>
-                    </div>
+        {{-- Brand --}}
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="{{ route('landing') }}">
+            <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+            {{ config('app.name', 'SIM Alumni') }}
+        </a>
 
-                    <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200">
-                        <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-5">
-                            <svg class="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-3">Latest News</h3>
-                        <p class="text-gray-600">Stay updated with the latest school news, events, and announcements. Never miss important updates from your alma mater.</p>
-                    </div>
+        {{-- Hamburger toggler --}}
+        <button class="navbar-toggler border-0" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarMain"
+                aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-                    <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200">
-                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-5">
-                            <svg class="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-3">Tracer Study</h3>
-                        <p class="text-gray-600">Track career paths and outcomes of our graduates. Help the school improve its programs by sharing your post-graduation experience.</p>
-                    </div>
-
-                    <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-200">
-                        <div class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-5">
-                            <svg class="w-6 h-6 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-3">Document Services</h3>
-                        <p class="text-gray-600">Request and manage official school documents digitally. Streamlined legalization process for diplomas and transcripts.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- Featured Achievements Section --}}
-        @if($featuredAchievements->isNotEmpty())
-        <section id="achievements" class="py-20 bg-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between items-end mb-12">
-                    <div>
-                        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Featured Achievements</h2>
-                        <p class="mt-3 text-lg text-gray-600">Celebrating the outstanding accomplishments of our alumni community.</p>
-                    </div>
-                    <a href="{{ route('public-achievements.index') }}" class="hidden sm:inline-flex items-center text-indigo-600 hover:text-indigo-800 font-semibold transition">
-                        View All
-                        <svg class="ml-1 w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        {{-- Nav links --}}
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                <li class="nav-item">
+                    <a class="nav-link fw-medium" href="{{ route('landing') }}">
+                        <i class="bi bi-house me-1"></i>Home
                     </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach($featuredAchievements as $item)
-                        <a href="{{ route('public-achievements.show', $item->slug) }}" class="group block">
-                            <div class="achievement-card bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 h-full">
-                                <div class="h-48 bg-gray-200 overflow-hidden">
-                                    @if($item->photo)
-                                        <img src="{{ $item->photo_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    @else
-                                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-100 to-purple-100">
-                                            <svg class="h-16 w-16 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-                                        </div>
-                                    @endif
-                                </div>
-                                <div class="p-5">
-                                    <div class="flex items-center gap-2 mb-3">
-                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full {{ $item->type_badge }}">{{ $item->type_label }}</span>
-                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full {{ $item->level_badge }}">{{ $item->level_label }}</span>
-                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">Featured</span>
-                                    </div>
-                                    <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-indigo-600 transition">{{ $item->title }}</h3>
-                                    <div class="flex items-center justify-between text-sm text-gray-500">
-                                        <span>{{ $item->alumni?->full_name ?? 'Unknown' }}</span>
-                                        <span>{{ $item->year ?? '' }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-
-                <div class="mt-8 text-center sm:hidden">
-                    <a href="{{ route('public-achievements.index') }}" class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">
-                        View All Achievements
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-medium" href="{{ route('public-achievements.index') }}">
+                        <i class="bi bi-trophy me-1"></i>Achievements
                     </a>
-                </div>
-            </div>
-        </section>
-        @endif
-
-        {{-- Latest News Section --}}
-        @if($latestNews->isNotEmpty())
-        <section id="news" class="py-20 bg-gray-50">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between items-end mb-12">
-                    <div>
-                        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Latest News</h2>
-                        <p class="mt-3 text-lg text-gray-600">Stay informed with the latest updates from our school and alumni community.</p>
-                    </div>
-                    <a href="{{ route('public-news.index') }}" class="hidden sm:inline-flex items-center text-indigo-600 hover:text-indigo-800 font-semibold transition">
-                        View All
-                        <svg class="ml-1 w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-medium" href="{{ route('login') }}">
+                        <i class="bi bi-newspaper me-1"></i>News
                     </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach($latestNews as $item)
-                        <a href="{{ route('public-news.show', $item->slug) }}" class="group block">
-                            <div class="news-card bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 h-full">
-                                <div class="h-48 bg-gray-200 overflow-hidden">
-                                    @if($item->featured_image)
-                                        <img src="{{ $item->featured_image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    @else
-                                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                                            <svg class="h-16 w-16 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-                                        </div>
-                                    @endif
-                                </div>
-                                <div class="p-5">
-                                    <div class="mb-3">
-                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full {{ $item->category_badge }}">{{ $item->category_label }}</span>
-                                    </div>
-                                    <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-indigo-600 transition">{{ $item->title }}</h3>
-                                    @if($item->excerpt)
-                                        <p class="text-sm text-gray-500 mb-3 line-clamp-2">{{ $item->excerpt }}</p>
-                                    @endif
-                                    <div class="flex items-center justify-between text-xs text-gray-400">
-                                        <span>{{ $item->author?->name ?? 'Unknown' }}</span>
-                                        <span>{{ $item->published_at?->format('M d, Y') ?? '' }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-
-                <div class="mt-8 text-center sm:hidden">
-                    <a href="{{ route('public-news.index') }}" class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">
-                        View All News
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-medium" href="{{ route('login') }}">
+                        <i class="bi bi-briefcase me-1"></i>Career
                     </a>
-                </div>
-            </div>
-        </section>
-        @endif
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-medium" href="#contact">
+                        <i class="bi bi-envelope me-1"></i>Contact
+                    </a>
+                </li>
+            </ul>
 
-        {{-- CTA Section --}}
-        <section class="py-20 hero-gradient text-white">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 class="text-3xl sm:text-4xl font-extrabold mb-6">Ready to Reconnect?</h2>
-                <p class="text-lg text-indigo-100 mb-10 max-w-2xl mx-auto">
-                    Join our growing alumni community. Stay connected, explore opportunities, and be part of something bigger.
-                </p>
+            {{-- Auth buttons --}}
+            <div class="d-flex align-items-center gap-2">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="inline-flex items-center px-8 py-4 bg-white text-indigo-700 font-bold rounded-lg text-lg hover:bg-indigo-50 transition shadow-lg">
-                        Go to Dashboard
-                        <svg class="ml-2 w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                    <a href="{{ route('dashboard') }}" class="btn btn-primary px-4">
+                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="inline-flex items-center px-8 py-4 bg-white text-indigo-700 font-bold rounded-lg text-lg hover:bg-indigo-50 transition shadow-lg">
-                        Log In to Get Started
-                        <svg class="ml-2 w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                    <a href="{{ route('login') }}" class="btn btn-outline-primary px-4">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login
                     </a>
                 @endauth
             </div>
-        </section>
+        </div>
+    </div>
+</nav>
+{{-- END NAVBAR --}}
 
-        {{-- Footer --}}
-        <footer class="bg-gray-900 text-gray-400">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div>
-                        <div class="flex items-center gap-2 mb-4">
-                            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-                                <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                </svg>
-                            </div>
-                            <span class="text-lg font-bold text-white">SIM Alumni</span>
-                        </div>
-                        <p class="text-sm">School Alumni Management Information System. Connecting alumni, celebrating achievements, and building a stronger community.</p>
-                    </div>
 
-                    <div>
-                        <h4 class="text-white font-semibold mb-4">Quick Links</h4>
-                        <ul class="space-y-2 text-sm">
-                            <li><a href="{{ route('public-news.index') }}" class="hover:text-white transition">News</a></li>
-                            <li><a href="{{ route('public-achievements.index') }}" class="hover:text-white transition">Achievements</a></li>
-                            <li><a href="{{ route('public-jobs.index') }}" class="hover:text-white transition">Career Portal</a></li>
-                        </ul>
-                    </div>
+{{-- ═══════════════════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════════════════ --}}
+<section class="hero-section text-white py-5">
+    <div class="container py-4 py-lg-5">
+        <div class="row align-items-center g-5">
 
-                    <div>
-                        <h4 class="text-white font-semibold mb-4">Account</h4>
-                        <ul class="space-y-2 text-sm">
-                            @auth
-                                <li><a href="{{ route('dashboard') }}" class="hover:text-white transition">Dashboard</a></li>
-                            @else
-                                <li><a href="{{ route('login') }}" class="hover:text-white transition">Log In</a></li>
-                            @endauth
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="mt-10 pt-8 border-t border-gray-800 text-center text-sm">
-                    <p>&copy; {{ date('Y') }} {{ config('app.name', 'SIM Alumni') }}. All rights reserved.</p>
+            {{-- Left: text --}}
+            <div class="col-lg-6">
+                <p class="section-eyebrow text-info mb-2">
+                    <i class="bi bi-mortarboard me-1"></i>School Alumni Portal
+                </p>
+                <h1 class="display-4 fw-bold lh-sm mb-4">
+                    Sistem Informasi<br>
+                    <span class="text-info">Manajemen Alumni</span>
+                </h1>
+                <p class="lead text-white-50 mb-4">
+                    Terhubung dengan sesama alumni, pantau perkembangan karir, rayakan prestasi,
+                    dan tetap update dengan berita terbaru sekolah. Bersama membangun komunitas alumni yang lebih kuat.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="btn btn-light btn-lg px-4 fw-semibold">
+                            <i class="bi bi-speedometer2 me-2"></i>Buka Dashboard
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-light btn-lg px-4 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login Sekarang
+                        </a>
+                        <a href="{{ route('public-achievements.index') }}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-trophy me-2"></i>Lihat Prestasi
+                        </a>
+                    @endauth
                 </div>
             </div>
-        </footer>
-    </body>
+
+            {{-- Right: illustration placeholder --}}
+            <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+                <div class="rounded-4 bg-white bg-opacity-10 p-5 text-center" style="width:380px; border: 2px dashed rgba(255,255,255,.25);">
+                    <i class="bi bi-people-fill text-info" style="font-size:6rem;"></i>
+                    <p class="mt-3 mb-0 text-white-50 small">Alumni Community Portal</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{{-- END HERO --}}
+
+{{-- ═══════════════════════════════════════════════════
+     STATISTICS SECTION
+═══════════════════════════════════════════════════ --}}
+<section class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="text-center mb-4">
+            <p class="section-eyebrow">Statistik Kami</p>
+            <h2 class="fw-bold">Alumni dalam Angka</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm h-100 text-center p-4 rounded-3">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary"
+                              style="width:56px;height:56px;font-size:1.5rem;">
+                            <i class="bi bi-people-fill"></i>
+                        </span>
+                    </div>
+                    <h2 class="fw-bold text-primary mb-1">{{ number_format($stats['total_alumni']) }}</h2>
+                    <p class="text-muted mb-0 small fw-medium">Total Alumni</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm h-100 text-center p-4 rounded-3">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success"
+                              style="width:56px;height:56px;font-size:1.5rem;">
+                            <i class="bi bi-trophy-fill"></i>
+                        </span>
+                    </div>
+                    <h2 class="fw-bold text-success mb-1">{{ number_format($stats['total_achievements']) }}</h2>
+                    <p class="text-muted mb-0 small fw-medium">Total Prestasi</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm h-100 text-center p-4 rounded-3">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 text-warning"
+                              style="width:56px;height:56px;font-size:1.5rem;">
+                            <i class="bi bi-star-fill"></i>
+                        </span>
+                    </div>
+                    <h2 class="fw-bold text-warning mb-1">{{ number_format($stats['featured_achievements']) }}</h2>
+                    <p class="text-muted mb-0 small fw-medium">Prestasi Unggulan</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm h-100 text-center p-4 rounded-3">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger"
+                              style="width:56px;height:56px;font-size:1.5rem;">
+                            <i class="bi bi-newspaper"></i>
+                        </span>
+                    </div>
+                    <h2 class="fw-bold text-danger mb-1">{{ number_format($stats['total_news']) }}</h2>
+                    <p class="text-muted mb-0 small fw-medium">Berita & Artikel</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{{-- END STATISTICS --}}
+
+
+{{-- ═══════════════════════════════════════════════════
+     FEATURED ACHIEVEMENTS
+═══════════════════════════════════════════════════ --}}
+@if($featuredAchievements->isNotEmpty())
+<section class="py-5 bg-light" id="achievements">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <p class="section-eyebrow mb-1"><i class="bi bi-trophy me-1"></i>Prestasi Alumni</p>
+                <h2 class="fw-bold mb-1">Prestasi Unggulan</h2>
+                <p class="text-muted mb-0">Merayakan pencapaian luar biasa dari komunitas alumni kami.</p>
+            </div>
+            <a href="{{ route('public-achievements.index') }}" class="btn btn-outline-primary">
+                Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach($featuredAchievements as $item)
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card content-card border-0 shadow-sm h-100 rounded-3">
+
+                    {{-- Card image --}}
+                    <div class="card-img-hover" style="height:200px;">
+                        @if($item->photo)
+                            <img src="{{ $item->photo_url }}"
+                                 alt="{{ $item->title }}"
+                                 class="w-100 h-100"
+                                 style="object-fit:cover;">
+                        @else
+                            <div class="img-placeholder w-100 h-100">
+                                <i class="bi bi-trophy text-primary" style="font-size:3.5rem; opacity:.4;"></i>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="card-body d-flex flex-column p-4">
+                        {{-- Badges --}}
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <span class="badge bg-primary bg-opacity-10 text-primary fw-medium">
+                                {{ $item->type_label }}
+                            </span>
+                            <span class="badge bg-success bg-opacity-10 text-success fw-medium">
+                                {{ $item->level_label }}
+                            </span>
+                            <span class="badge bg-warning bg-opacity-10 text-warning fw-medium">
+                                <i class="bi bi-star-fill me-1" style="font-size:.65rem;"></i>Unggulan
+                            </span>
+                        </div>
+
+                        {{-- Title --}}
+                        <h5 class="card-title fw-bold mb-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                            {{ $item->title }}
+                        </h5>
+
+                        {{-- Alumni & Year --}}
+                        <div class="d-flex align-items-center justify-content-between text-muted small mb-3">
+                            <span><i class="bi bi-person me-1"></i>{{ $item->alumni?->full_name ?? 'Unknown' }}</span>
+                            @if($item->year)
+                                <span><i class="bi bi-calendar me-1"></i>{{ $item->year }}</span>
+                            @endif
+                        </div>
+
+                        {{-- Spacer + button --}}
+                        <div class="mt-auto">
+                            <a href="{{ route('public-achievements.show', $item->slug) }}"
+                               class="btn btn-outline-primary btn-sm w-100">
+                                <i class="bi bi-eye me-1"></i>Lihat Detail
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+{{-- END ACHIEVEMENTS --}}
+
+{{-- ═══════════════════════════════════════════════════
+     LATEST NEWS
+═══════════════════════════════════════════════════ --}}
+@if($latestNews->isNotEmpty())
+<section class="py-5 bg-white" id="news">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <p class="section-eyebrow mb-1"><i class="bi bi-newspaper me-1"></i>Berita Terkini</p>
+                <h2 class="fw-bold mb-1">Berita & Informasi</h2>
+                <p class="text-muted mb-0">Tetap update dengan informasi terbaru dari sekolah dan komunitas alumni.</p>
+            </div>
+            <a href="{{ route('login') }}" class="btn btn-outline-primary">
+                Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach($latestNews as $item)
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card content-card border-0 shadow-sm h-100 rounded-3">
+
+                    {{-- Card image --}}
+                    <div class="card-img-hover" style="height:200px;">
+                        @if($item->featured_image)
+                            <img src="{{ $item->featured_image_url }}"
+                                 alt="{{ $item->title }}"
+                                 class="w-100 h-100"
+                                 style="object-fit:cover;">
+                        @else
+                            <div class="img-placeholder w-100 h-100" style="background: linear-gradient(135deg,#f1f5f9 0%,#e2e8f0 100%);">
+                                <i class="bi bi-newspaper text-secondary" style="font-size:3.5rem; opacity:.3;"></i>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="card-body d-flex flex-column p-4">
+                        {{-- Category badge --}}
+                        <div class="mb-3">
+                            <span class="badge bg-info bg-opacity-10 text-info fw-medium">
+                                {{ $item->category_label }}
+                            </span>
+                        </div>
+
+                        {{-- Title --}}
+                        <h5 class="card-title fw-bold mb-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                            {{ $item->title }}
+                        </h5>
+
+                        {{-- Excerpt --}}
+                        @if($item->excerpt)
+                            <p class="text-muted small mb-3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                                {{ $item->excerpt }}
+                            </p>
+                        @endif
+
+                        {{-- Author & Date --}}
+                        <div class="d-flex align-items-center justify-content-between text-muted small mb-3">
+                            <span><i class="bi bi-person me-1"></i>{{ $item->author?->name ?? 'Unknown' }}</span>
+                            @if($item->published_at)
+                                <span><i class="bi bi-calendar me-1"></i>{{ $item->published_at->format('d M Y') }}</span>
+                            @endif
+                        </div>
+
+                        {{-- Button --}}
+                        <div class="mt-auto">
+                            <a href="{{ route('login') }}"
+                               class="btn btn-outline-info btn-sm w-100">
+                                <i class="bi bi-book me-1"></i>Baca Selengkapnya
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+{{-- END NEWS --}}
+
+
+{{-- ═══════════════════════════════════════════════════
+     CAREER OPPORTUNITIES
+═══════════════════════════════════════════════════ --}}
+<section class="py-5 bg-light" id="career">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <p class="section-eyebrow mb-1"><i class="bi bi-briefcase me-1"></i>Portal Karir</p>
+                <h2 class="fw-bold mb-1">Lowongan Pekerjaan</h2>
+                <p class="text-muted mb-0">Temukan peluang karir dari perusahaan mitra dan alumni kami.</p>
+            </div>
+            <a href="{{ route('login') }}" class="btn btn-outline-primary">
+                Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        {{-- Teaser cards – static placeholders because jobs require auth --}}
+        <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100 rounded-3 p-4 text-center d-flex flex-column align-items-center justify-content-center"
+                     style="min-height:220px;">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary mb-3"
+                          style="width:64px;height:64px;font-size:1.8rem;">
+                        <i class="bi bi-lock-fill"></i>
+                    </span>
+                    <h6 class="fw-bold mb-1">Login untuk Melihat Lowongan</h6>
+                    <p class="text-muted small mb-3">Masuk ke akun Anda untuk melihat dan melamar lowongan pekerjaan eksklusif.</p>
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-4">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login Sekarang
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 d-none d-md-block">
+                <div class="card border-0 shadow-sm h-100 rounded-3 p-4 d-flex flex-column justify-content-center"
+                     style="min-height:220px; background: linear-gradient(135deg,#eff6ff,#e0e7ff);">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-white text-primary shadow-sm"
+                              style="width:48px;height:48px;font-size:1.2rem; flex-shrink:0;">
+                            <i class="bi bi-building"></i>
+                        </span>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-primary">Bergabung sebagai Alumni</h6>
+                            <small class="text-muted">Akses ratusan lowongan eksklusif</small>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled text-muted small mb-0">
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Posting & lamar lowongan</li>
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Notifikasi pekerjaan terbaru</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Jaringan sesama alumni</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4 d-none d-lg-block">
+                <div class="card border-0 shadow-sm h-100 rounded-3 p-4 d-flex flex-column justify-content-center"
+                     style="min-height:220px; background: linear-gradient(135deg,#f0fdf4,#dcfce7);">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-white text-success shadow-sm"
+                              style="width:48px;height:48px;font-size:1.2rem; flex-shrink:0;">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </span>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-success">Karir Lebih Baik</h6>
+                            <small class="text-muted">Berkembang bersama komunitas</small>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled text-muted small mb-0">
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Update profil profesional</li>
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Tracer study karir</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Mentoring sesama alumni</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{{-- END CAREER --}}
+
+{{-- ═══════════════════════════════════════════════════
+     CALL TO ACTION
+═══════════════════════════════════════════════════ --}}
+<section class="cta-section py-5 text-white">
+    <div class="container py-3">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <p class="section-eyebrow text-info mb-2">
+                    <i class="bi bi-people-fill me-1"></i>Komunitas Alumni
+                </p>
+                <h2 class="display-5 fw-bold mb-3">Bergabung dengan Komunitas Alumni Kami</h2>
+                <p class="lead text-white-50 mb-4">
+                    Tetap terhubung dengan sekolah dan sesama alumni. Bagikan pengalaman,
+                    rayakan prestasi, dan raih peluang karir bersama.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="btn btn-light btn-lg px-5 fw-semibold">
+                            <i class="bi bi-speedometer2 me-2"></i>Buka Dashboard
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-light btn-lg px-5 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login Sekarang
+                        </a>
+                        <a href="{{ route('public-achievements.index') }}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-trophy me-2"></i>Lihat Prestasi
+                        </a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{{-- END CTA --}}
+
+{{-- ═══════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════ --}}
+<footer class="footer-section text-white pt-5 pb-4" id="contact">
+    <div class="container">
+        <div class="row g-5 mb-4">
+
+            {{-- Brand & description --}}
+            <div class="col-12 col-md-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+                    <span class="fw-bold fs-5">{{ config('app.name', 'SIM Alumni') }}</span>
+                </div>
+                <p class="text-white-50 small mb-3">
+                    Sistem Informasi Manajemen Alumni — menghubungkan alumni, merayakan prestasi,
+                    dan membangun komunitas yang lebih kuat.
+                </p>
+                {{-- Social media placeholders --}}
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-sm btn-outline-secondary rounded-circle p-2" aria-label="Facebook" style="width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-outline-secondary rounded-circle p-2" aria-label="Instagram" style="width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-outline-secondary rounded-circle p-2" aria-label="YouTube" style="width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-youtube"></i>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Quick Links --}}
+            <div class="col-6 col-md-2">
+                <h6 class="fw-semibold mb-3 text-white">Tautan Cepat</h6>
+                <ul class="list-unstyled small">
+                    <li class="mb-2">
+                        <a href="{{ route('landing') }}" class="text-white-50 text-decoration-none hover-white">
+                            <i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Beranda
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{{ route('public-achievements.index') }}" class="text-white-50 text-decoration-none">
+                            <i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Prestasi
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{{ route('login') }}" class="text-white-50 text-decoration-none">
+                            <i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Berita
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{{ route('login') }}" class="text-white-50 text-decoration-none">
+                            <i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Karir
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            {{-- Account --}}
+            <div class="col-6 col-md-2">
+                <h6 class="fw-semibold mb-3 text-white">Akun</h6>
+                <ul class="list-unstyled small">
+                    @auth
+                        <li class="mb-2">
+                            <a href="{{ route('dashboard') }}" class="text-white-50 text-decoration-none">
+                                <i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ route('profile.edit') }}" class="text-white-50 text-decoration-none">
+                                <i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Profil Saya
+                            </a>
+                        </li>
+                    @else
+                        <li class="mb-2">
+                            <a href="{{ route('login') }}" class="text-white-50 text-decoration-none">
+                                <i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Login
+                            </a>
+                        </li>
+                    @endauth
+                </ul>
+            </div>
+
+            {{-- Contact Info --}}
+            <div class="col-12 col-md-4">
+                <h6 class="fw-semibold mb-3 text-white">Kontak</h6>
+                <ul class="list-unstyled small text-white-50">
+                    <li class="d-flex align-items-start gap-2 mb-2">
+                        <i class="bi bi-geo-alt-fill mt-1 text-info flex-shrink-0"></i>
+                        <span>Jl. Contoh No. 1, Kota, Provinsi, Indonesia</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-envelope-fill text-info flex-shrink-0"></i>
+                        <span>info@simaLumni.sch.id</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-telephone-fill text-info flex-shrink-0"></i>
+                        <span>(021) 000-0000</span>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        {{-- Divider & copyright --}}
+        <hr class="border-secondary">
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <p class="text-white-50 small mb-0">
+                &copy; {{ date('Y') }} {{ config('app.name', 'SIM Alumni') }}. All rights reserved.
+            </p>
+            <p class="text-white-50 small mb-0">
+                Built with <i class="bi bi-heart-fill text-danger mx-1"></i> for alumni community
+            </p>
+        </div>
+    </div>
+</footer>
+{{-- END FOOTER --}}
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>

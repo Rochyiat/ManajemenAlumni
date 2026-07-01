@@ -1,188 +1,234 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
+    <x-slot name="pageTitle">My Reports</x-slot>
+
+    <div class="py-4">
+
+        {{-- Page header --}}
+        <div class="d-flex align-items-center justify-content-between mb-4">
             <div>
-                <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                    📁 Laporan Saya
-                </h2>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Export data pribadi Anda — hanya data milik Anda sendiri</p>
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-file-earmark-bar-graph me-2 text-primary"></i>Laporan Saya
+                </h5>
+                <p class="text-muted small mb-0 mt-1">Export data pribadi Anda — hanya data milik Anda sendiri</p>
             </div>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
-                Alumni
-            </span>
+            <span class="badge bg-light text-dark border">Alumni</span>
         </div>
-    </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
-
-            {{-- ── Profile Banner ── --}}
-            @if($alumni)
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-                <div class="flex items-center gap-4">
-                    @if($alumni->profile_photo_url)
-                        <img src="{{ $alumni->profile_photo_url }}" alt="{{ $alumni->full_name }}"
-                             class="w-14 h-14 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600">
-                    @else
-                        <div class="w-14 h-14 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xl font-bold">
-                            {{ substr($alumni->full_name, 0, 1) }}
+        {{-- Profile Banner --}}
+        @if($alumni)
+            <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3">
+                        @if($alumni->profile_photo_url)
+                            <img src="{{ $alumni->profile_photo_url }}"
+                                 alt="{{ $alumni->full_name }}"
+                                 class="rounded-circle border"
+                                 style="width:56px; height:56px; object-fit:cover;">
+                        @else
+                            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                                 style="width:56px; height:56px; font-size:1.2rem;">
+                                {{ substr($alumni->full_name, 0, 1) }}
+                            </div>
+                        @endif
+                        <div>
+                            <p class="fw-semibold text-dark mb-0">{{ $alumni->full_name }}</p>
+                            <p class="small text-muted mb-0">
+                                {{ $alumni->department?->name ?? '-' }}
+                                @if($alumni->graduationYear)
+                                    &middot; Angkatan {{ $alumni->graduationYear->year }}
+                                @endif
+                            </p>
                         </div>
-                    @endif
-                    <div>
-                        <p class="font-semibold text-gray-900 dark:text-gray-100 text-lg">{{ $alumni->full_name }}</p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ $alumni->department?->name ?? '-' }}
-                            @if($alumni->graduationYear)
-                                &middot; Angkatan {{ $alumni->graduationYear->year }}
+                    </div>
+                </div>
+            </div>
+        @else
+            <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-exclamation-triangle text-warning fs-4 flex-shrink-0"></i>
+                        <div>
+                            <p class="fw-semibold text-dark mb-1 small">Profil alumni belum lengkap</p>
+                            <p class="small text-muted mb-2">Silakan lengkapi profil Anda terlebih dahulu agar dapat mengakses laporan.</p>
+                            <a href="{{ route('alumni-profile.edit') }}"
+                               class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-pencil"></i> Lengkapi Profil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- Mini Stats --}}
+        <div class="row g-3 mb-4">
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius:12px;">
+                    <div class="card-body py-3">
+                        <div class="fw-bold fs-4 {{ ($stats['has_tracer'] ?? false) ? 'text-success' : 'text-secondary' }}">
+                            {{ ($stats['has_tracer'] ?? false) ? '✓' : '—' }}
+                        </div>
+                        <span class="small text-muted">Tracer Study</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius:12px;">
+                    <div class="card-body py-3">
+                        <div class="fw-bold fs-4 text-primary">{{ $stats['achievement_count'] ?? 0 }}</div>
+                        <span class="small text-muted">Prestasi</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius:12px;">
+                    <div class="card-body py-3">
+                        <div class="fw-bold fs-4 text-purple" style="color:#6f42c1;">{{ $stats['legalization_count'] ?? 0 }}</div>
+                        <span class="small text-muted">Legalisir</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Export Cards --}}
+        <div>
+            <h6 class="small fw-semibold text-muted text-uppercase mb-3">
+                <i class="bi bi-download me-1"></i>Export Data Pribadi
+            </h6>
+            <div class="row g-3">
+
+                {{-- Profile --}}
+                <div class="col-sm-6">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <i class="bi bi-person-badge fs-1 text-primary"></i>
+                                <div>
+                                    <h6 class="fw-semibold mb-0 small">Profil Saya</h6>
+                                    <span class="small text-muted">Data pribadi dan informasi alumni</span>
+                                </div>
+                            </div>
+                            <p class="small text-muted mb-3">Download profil lengkap Anda dalam format CSV yang dapat dibuka di Excel.</p>
+                            <div class="mt-auto">
+                                @if($alumni)
+                                    <a href="{{ url('/my-export/profile') }}"
+                                       class="btn btn-success btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-download"></i> Download CSV
+                                    </a>
+                                @else
+                                    <span class="small text-muted fst-italic">Lengkapi profil terlebih dahulu</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Tracer Study --}}
+                <div class="col-sm-6">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <i class="bi bi-journal-text fs-1 text-success"></i>
+                                <div>
+                                    <h6 class="fw-semibold mb-0 small">Tracer Study Saya</h6>
+                                    <span class="small text-muted">Status karir dan pendidikan</span>
+                                </div>
+                            </div>
+                            @if($stats['has_tracer'] ?? false)
+                                <p class="small text-muted mb-3">Download data tracer study terbaru Anda dalam format CSV.</p>
+                                <div class="mt-auto">
+                                    <a href="{{ url('/my-export/tracer') }}"
+                                       class="btn btn-success btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-download"></i> Download CSV
+                                    </a>
+                                </div>
+                            @else
+                                <p class="small text-muted mb-3">Anda belum mengisi tracer study. Isi sekarang agar data Anda tercatat.</p>
+                                <div class="mt-auto">
+                                    <a href="{{ route('tracer-study.create') }}"
+                                       class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-pencil"></i> Isi Tracer Study
+                                    </a>
+                                </div>
                             @endif
-                        </p>
-                    </div>
-                </div>
-            </div>
-            @else
-            <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 flex items-start gap-3">
-                <span class="text-amber-500 text-lg mt-0.5">⚠️</span>
-                <div>
-                    <p class="text-sm font-medium text-amber-800 dark:text-amber-200">Profil alumni belum lengkap</p>
-                    <p class="text-xs text-amber-600 dark:text-amber-300 mt-1">Silakan lengkapi profil Anda terlebih dahulu agar dapat mengakses laporan.</p>
-                    <a href="{{ route('alumni-profile.edit') }}"
-                       class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium rounded-lg transition-colors">
-                        Lengkapi Profil
-                    </a>
-                </div>
-            </div>
-            @endif
-
-            {{-- ── Mini Stats ── --}}
-            <div class="grid grid-cols-3 gap-3">
-                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 text-center">
-                    <p class="text-2xl font-bold {{ ($stats['has_tracer'] ?? false) ? 'text-green-600' : 'text-gray-400' }}">
-                        {{ ($stats['has_tracer'] ?? false) ? '✓' : '—' }}
-                    </p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Tracer Study</p>
-                </div>
-                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 text-center">
-                    <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ $stats['achievement_count'] ?? 0 }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Prestasi</p>
-                </div>
-                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 text-center">
-                    <p class="text-2xl font-bold text-purple-600 dark:text-purple-400">{{ $stats['legalization_count'] ?? 0 }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Legalisir</p>
-                </div>
-            </div>
-
-            {{-- ── Export Cards ── --}}
-            <div>
-                <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Export Data Pribadi</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                    {{-- Profile --}}
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-                        <div class="flex items-start gap-3 mb-3">
-                            <span class="text-3xl">👤</span>
-                            <div>
-                                <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Profil Saya</h4>
-                                <p class="text-xs text-gray-400 dark:text-gray-500">Data pribadi dan informasi alumni</p>
-                            </div>
                         </div>
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Download profil lengkap Anda dalam format CSV yang dapat dibuka di Excel.</p>
-                        @if($alumni)
-                            <a href="{{ url('/my-export/profile') }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                Download CSV
-                            </a>
-                        @else
-                            <span class="text-xs text-gray-400 italic">Lengkapi profil terlebih dahulu</span>
-                        @endif
                     </div>
-
-                    {{-- Tracer Study --}}
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-                        <div class="flex items-start gap-3 mb-3">
-                            <span class="text-3xl">📋</span>
-                            <div>
-                                <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Tracer Study Saya</h4>
-                                <p class="text-xs text-gray-400 dark:text-gray-500">Status karir dan pendidikan</p>
-                            </div>
-                        </div>
-                        @if($stats['has_tracer'] ?? false)
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Download data tracer study terbaru Anda dalam format CSV.</p>
-                            <a href="{{ url('/my-export/tracer') }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                Download CSV
-                            </a>
-                        @else
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Anda belum mengisi tracer study. Isi sekarang agar data Anda tercatat.</p>
-                            <a href="{{ route('tracer-study.create') }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                ✍️ Isi Tracer Study
-                            </a>
-                        @endif
-                    </div>
-
-                    {{-- Achievements --}}
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-                        <div class="flex items-start gap-3 mb-3">
-                            <span class="text-3xl">🏆</span>
-                            <div>
-                                <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Prestasi Saya</h4>
-                                <p class="text-xs text-gray-400 dark:text-gray-500">{{ $stats['achievement_count'] ?? 0 }} prestasi tercatat</p>
-                            </div>
-                        </div>
-                        @if(($stats['achievement_count'] ?? 0) > 0)
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Download daftar {{ $stats['achievement_count'] }} prestasi Anda dalam format CSV.</p>
-                            <a href="{{ url('/my-export/achievements') }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                Download CSV
-                            </a>
-                        @else
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Anda belum memiliki prestasi yang tercatat.</p>
-                            <a href="{{ route('my-achievements.create') }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                ➕ Tambah Prestasi
-                            </a>
-                        @endif
-                    </div>
-
-                    {{-- Legalization --}}
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-                        <div class="flex items-start gap-3 mb-3">
-                            <span class="text-3xl">📄</span>
-                            <div>
-                                <h4 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Riwayat Legalisir</h4>
-                                <p class="text-xs text-gray-400 dark:text-gray-500">{{ $stats['legalization_count'] ?? 0 }} permintaan</p>
-                            </div>
-                        </div>
-                        @if(($stats['legalization_count'] ?? 0) > 0)
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Download riwayat {{ $stats['legalization_count'] }} permintaan legalisir Anda dalam format CSV.</p>
-                            <a href="{{ url('/my-export/legalization') }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                Download CSV
-                            </a>
-                        @else
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Anda belum memiliki permintaan legalisir.</p>
-                            <a href="{{ route('my-legalizations.create') }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                📋 Ajukan Legalisir
-                            </a>
-                        @endif
-                    </div>
-
                 </div>
-            </div>
 
-            {{-- Privacy Note --}}
-            <div class="bg-gray-50 dark:bg-gray-700/30 border border-gray-200 dark:border-gray-600 rounded-xl p-4 flex items-start gap-3">
-                <span class="text-gray-400 text-lg mt-0.5">🔒</span>
-                <p class="text-sm text-gray-600 dark:text-gray-300">
-                    Data yang ditampilkan adalah milik Anda sendiri. Sistem tidak mengizinkan akses ke data alumni lain.
-                </p>
-            </div>
+                {{-- Achievements --}}
+                <div class="col-sm-6">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <i class="bi bi-trophy fs-1 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-semibold mb-0 small">Prestasi Saya</h6>
+                                    <span class="small text-muted">{{ $stats['achievement_count'] ?? 0 }} prestasi tercatat</span>
+                                </div>
+                            </div>
+                            @if(($stats['achievement_count'] ?? 0) > 0)
+                                <p class="small text-muted mb-3">Download daftar {{ $stats['achievement_count'] }} prestasi Anda dalam format CSV.</p>
+                                <div class="mt-auto">
+                                    <a href="{{ url('/my-export/achievements') }}"
+                                       class="btn btn-success btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-download"></i> Download CSV
+                                    </a>
+                                </div>
+                            @else
+                                <p class="small text-muted mb-3">Anda belum memiliki prestasi yang tercatat.</p>
+                                <div class="mt-auto">
+                                    <a href="{{ route('my-achievements.create') }}"
+                                       class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-plus-lg"></i> Tambah Prestasi
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
 
+                {{-- Legalization --}}
+                <div class="col-sm-6">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <i class="bi bi-file-text fs-1 text-purple" style="color:#6f42c1;"></i>
+                                <div>
+                                    <h6 class="fw-semibold mb-0 small">Riwayat Legalisir</h6>
+                                    <span class="small text-muted">{{ $stats['legalization_count'] ?? 0 }} permintaan</span>
+                                </div>
+                            </div>
+                            @if(($stats['legalization_count'] ?? 0) > 0)
+                                <p class="small text-muted mb-3">Download riwayat {{ $stats['legalization_count'] }} permintaan legalisir Anda dalam format CSV.</p>
+                                <div class="mt-auto">
+                                    <a href="{{ url('/my-export/legalization') }}"
+                                       class="btn btn-success btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-download"></i> Download CSV
+                                    </a>
+                                </div>
+                            @else
+                                <p class="small text-muted mb-3">Anda belum memiliki permintaan legalisir.</p>
+                                <div class="mt-auto">
+                                    <a href="{{ route('my-legalizations.create') }}"
+                                       class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-plus-lg"></i> Ajukan Legalisir
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
+
+        {{-- Privacy Note --}}
+        <div class="d-flex align-items-start gap-3 mt-4 p-3 bg-light rounded-3 border">
+            <i class="bi bi-shield-lock text-secondary flex-shrink-0" style="font-size:1.2rem;"></i>
+            <p class="small text-muted mb-0">
+                Data yang ditampilkan adalah milik Anda sendiri. Sistem tidak mengizinkan akses ke data alumni lain.
+            </p>
+        </div>
+
     </div>
 </x-app-layout>

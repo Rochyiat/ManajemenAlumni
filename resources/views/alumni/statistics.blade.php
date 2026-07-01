@@ -1,79 +1,139 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('My Statistics') }}
-        </h2>
-    </x-slot>
+    <x-slot name="pageTitle">My Statistics</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <x-stats.stat-card title="Tracer Study" :value="$stats['tracer_status'] ? 'Completed' : 'Not Filled'" icon="📋" :color="$stats['tracer_status'] ? 'green' : 'yellow'" />
-                <x-stats.stat-card title="My Achievements" :value="$stats['achievement_count']" icon="🏆" color="blue" />
-                <x-stats.stat-card title="Legalization Requests" :value="$stats['legalization_count']" icon="📄" color="purple" />
-                <x-stats.stat-card title="Completed Legalizations" :value="$stats['legalization_completed']" icon="✅" color="green" />
+    <div class="py-4">
+
+        {{-- Page header --}}
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-graph-up me-2 text-primary"></i>My Statistics
+                </h5>
+                <p class="text-muted small mb-0 mt-1">Your personal activity summary across the alumni system.</p>
             </div>
+        </div>
 
-            @if($stats['tracer_status'])
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Tracer Study Summary</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">Status</p>
-                            <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ ucfirst($stats['tracer_status']->status) }}</p>
+        {{-- Stat cards --}}
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <x-stats.stat-card title="Tracer Study"
+                                   :value="$stats['tracer_status'] ? 'Completed' : 'Not Filled'"
+                                   icon="📋"
+                                   :color="$stats['tracer_status'] ? 'success' : 'warning'" />
+            </div>
+            <div class="col-6 col-md-3">
+                <x-stats.stat-card title="My Achievements"
+                                   :value="$stats['achievement_count']"
+                                   icon="🏆"
+                                   color="primary" />
+            </div>
+            <div class="col-6 col-md-3">
+                <x-stats.stat-card title="Legalization Requests"
+                                   :value="$stats['legalization_count']"
+                                   icon="📄"
+                                   color="purple" />
+            </div>
+            <div class="col-6 col-md-3">
+                <x-stats.stat-card title="Completed Legalizations"
+                                   :value="$stats['legalization_completed']"
+                                   icon="✅"
+                                   color="success" />
+            </div>
+        </div>
+
+        {{-- Tracer Study section --}}
+        @if($stats['tracer_status'])
+            <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+                <div class="card-body p-4">
+                    <h6 class="fw-semibold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-journal-text text-primary"></i> Tracer Study Summary
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-md-3">
+                            <span class="small text-muted d-block">Status</span>
+                            <span class="fw-semibold text-dark">{{ ucfirst($stats['tracer_status']->status) }}</span>
                         </div>
                         @if($stats['tracer_status']->company_name)
-                            <div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">Company</p>
-                                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $stats['tracer_status']->company_name }}</p>
+                            <div class="col-sm-6 col-md-3">
+                                <span class="small text-muted d-block">Company</span>
+                                <span class="fw-semibold text-dark">{{ $stats['tracer_status']->company_name }}</span>
                             </div>
                         @endif
                         @if($stats['tracer_status']->job_position)
-                            <div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">Position</p>
-                                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $stats['tracer_status']->job_position }}</p>
+                            <div class="col-sm-6 col-md-3">
+                                <span class="small text-muted d-block">Position</span>
+                                <span class="fw-semibold text-dark">{{ $stats['tracer_status']->job_position }}</span>
                             </div>
                         @endif
                         @if($stats['tracer_status']->college_name)
-                            <div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">University</p>
-                                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $stats['tracer_status']->college_name }}</p>
+                            <div class="col-sm-6 col-md-3">
+                                <span class="small text-muted d-block">University</span>
+                                <span class="fw-semibold text-dark">{{ $stats['tracer_status']->college_name }}</span>
                             </div>
                         @endif
                     </div>
-                    <div class="mt-4">
-                        <a href="{{ route('tracer-study.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">View Full Tracer Study →</a>
+                    <div class="mt-3">
+                        <a href="{{ route('tracer-study.index') }}"
+                           class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
+                            View Full Tracer Study <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
-            @else
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Tracer Study Not Yet Filled</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Please complete your tracer study to help us track alumni career paths.</p>
-                    <a href="{{ route('tracer-study.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                        Fill Tracer Study
-                    </a>
-                </div>
-            @endif
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Quick Links</h3>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <a href="{{ route('my-achievements.index') }}" class="block p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md transition-shadow">
-                        <p class="text-sm font-medium text-gray-900 dark:text-gray-100">My Achievements</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">View and manage your achievements</p>
-                    </a>
-                    <a href="{{ route('my-legalizations.index') }}" class="block p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md transition-shadow">
-                        <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Online Legalization</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Request document legalization</p>
-                    </a>
-                    <a href="{{ route('public-jobs.index') }}" class="block p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md transition-shadow">
-                        <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Career Portal</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Browse job vacancies</p>
+            </div>
+        @else
+            <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+                <div class="card-body p-4 text-center py-5">
+                    <i class="bi bi-journal-text text-muted d-block mb-3" style="font-size:3rem; opacity:.25;"></i>
+                    <h6 class="fw-semibold mb-1">Tracer Study Not Yet Filled</h6>
+                    <p class="text-muted small mb-3">Please complete your tracer study to help us track alumni career paths.</p>
+                    <a href="{{ route('tracer-study.index') }}"
+                       class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-pencil"></i> Fill Tracer Study
                     </a>
                 </div>
             </div>
+        @endif
+
+        {{-- Quick Links --}}
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-link-45deg text-primary"></i> Quick Links
+                </h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="{{ route('my-achievements.index') }}"
+                           class="text-decoration-none d-block p-3 border rounded-3 h-100"
+                           style="transition:box-shadow .15s;"
+                           onmouseover="this.style.boxShadow='0 .25rem .75rem rgba(0,0,0,.08)'"
+                           onmouseout="this.style.boxShadow=''">
+                            <span class="d-block fw-semibold text-dark small">My Achievements</span>
+                            <span class="d-block text-muted small mt-1">View and manage your achievements</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ route('my-legalizations.index') }}"
+                           class="text-decoration-none d-block p-3 border rounded-3 h-100"
+                           style="transition:box-shadow .15s;"
+                           onmouseover="this.style.boxShadow='0 .25rem .75rem rgba(0,0,0,.08)'"
+                           onmouseout="this.style.boxShadow=''">
+                            <span class="d-block fw-semibold text-dark small">Online Legalization</span>
+                            <span class="d-block text-muted small mt-1">Request document legalization</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ route('public-jobs.index') }}"
+                           class="text-decoration-none d-block p-3 border rounded-3 h-100"
+                           style="transition:box-shadow .15s;"
+                           onmouseover="this.style.boxShadow='0 .25rem .75rem rgba(0,0,0,.08)'"
+                           onmouseout="this.style.boxShadow=''">
+                            <span class="d-block fw-semibold text-dark small">Career Portal</span>
+                            <span class="d-block text-muted small mt-1">Browse job vacancies</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
+
     </div>
 </x-app-layout>

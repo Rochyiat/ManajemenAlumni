@@ -1,159 +1,402 @@
 <x-app-layout>
+    <x-slot name="pageTitle">Permohonan Legalisir</x-slot>
+
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('My Legalization Requests') }}
-            </h2>
-            <a href="{{ route('my-legalizations.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                {{ __('New Request') }}
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-file-earmark-check-fill me-2 text-primary"></i>Permohonan Legalisir Saya
+            </h5>
+            <a href="{{ route('my-legalizations.create') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Permohonan Baru
             </a>
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-green-100 border border-green-300 text-green-700" role="alert">{{ session('success') }}</div>
-            @endif
-            @if(session('error'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-red-100 border border-red-300 text-red-700" role="alert">{{ session('error') }}</div>
-            @endif
+    {{-- Flash messages --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4"
+             style="border-radius:10px; font-size:.85rem;" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4"
+             style="border-radius:10px; font-size:.85rem;" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
-                <div class="p-6">
-                    <form method="GET" action="{{ route('my-legalizations.index') }}" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search</label>
-                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Request number, Document number..."
-                                    class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
-                                <select name="status" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Statuses</option>
-                                    <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                                    <option value="submitted" {{ request('status') === 'submitted' ? 'selected' : '' }}>Submitted</option>
-                                    <option value="document_verification" {{ request('status') === 'document_verification' ? 'selected' : '' }}>Under Verification</option>
-                                    <option value="needs_revision" {{ request('status') === 'needs_revision' ? 'selected' : '' }}>Needs Revision</option>
-                                    <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Processing</option>
-                                    <option value="ready_for_pickup" {{ request('status') === 'ready_for_pickup' ? 'selected' : '' }}>Ready for Pickup</option>
-                                    <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Completed</option>
-                                    <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                                </select>
-                            </div>
-                            <div class="flex items-end gap-2">
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    {{ __('Filter') }}
-                                </button>
-                                @if(request()->hasAny(['search', 'status']))
-                                    <a href="{{ route('my-legalizations.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                        {{ __('Clear') }}
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
+    {{-- ═══════════════════════════
+         STATUS SUMMARY PILLS
+    ═══════════════════════════ --}}
+    @php
+        $col = $requests->getCollection();
+        $summaryItems = [
+            ['label' => 'Total',          'value' => $requests->total(),                                                              'color' => 'primary'],
+            ['label' => 'Draft',          'value' => $col->where('status.value', 'draft')->count(),                                   'color' => 'secondary'],
+            ['label' => 'Diproses',       'value' => $col->whereIn('status.value', ['submitted','document_verification','verified','processing'])->count(), 'color' => 'info'],
+            ['label' => 'Selesai',        'value' => $col->where('status.value', 'completed')->count(),                               'color' => 'success'],
+            ['label' => 'Perlu Revisi',   'value' => $col->where('status.value', 'needs_revision')->count(),                          'color' => 'warning'],
+            ['label' => 'Ditolak',        'value' => $col->where('status.value', 'rejected')->count(),                                'color' => 'danger'],
+        ];
+    @endphp
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @foreach($summaryItems as $s)
+            <span class="badge bg-light text-dark border px-3 py-2"
+                  style="font-size:.8rem; border-radius:20px;">
+                {{ $s['label'] }}
+                <span class="ms-1 fw-bold">{{ $s['value'] }}</span>
+            </span>
+        @endforeach
+    </div>
+
+    {{-- ═══════════════════════════
+         FILTER CARD
+    ═══════════════════════════ --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <form method="GET" action="{{ route('my-legalizations.index') }}">
+                <div class="row g-3 align-items-end">
+
+                    {{-- Search --}}
+                    <div class="col-12 col-md-5 col-lg-5">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-search me-1"></i>Cari Permohonan
+                        </label>
+                        <input type="text" name="search"
+                               class="form-control form-control-sm"
+                               placeholder="Nomor permohonan, nomor dokumen…"
+                               value="{{ request('search') }}">
+                    </div>
+
+                    {{-- Status --}}
+                    <div class="col-12 col-md-4 col-lg-4">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-funnel me-1"></i>Status
+                        </label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">Semua Status</option>
+                            <option value="draft"                  {{ request('status') === 'draft'                  ? 'selected' : '' }}>Draft</option>
+                            <option value="submitted"              {{ request('status') === 'submitted'              ? 'selected' : '' }}>Submitted</option>
+                            <option value="document_verification"  {{ request('status') === 'document_verification'  ? 'selected' : '' }}>Verifikasi Dokumen</option>
+                            <option value="needs_revision"         {{ request('status') === 'needs_revision'         ? 'selected' : '' }}>Perlu Revisi</option>
+                            <option value="processing"             {{ request('status') === 'processing'             ? 'selected' : '' }}>Diproses</option>
+                            <option value="ready_for_pickup"       {{ request('status') === 'ready_for_pickup'       ? 'selected' : '' }}>Siap Diambil</option>
+                            <option value="completed"              {{ request('status') === 'completed'              ? 'selected' : '' }}>Selesai</option>
+                            <option value="rejected"               {{ request('status') === 'rejected'               ? 'selected' : '' }}>Ditolak</option>
+                        </select>
+                    </div>
+
+                    {{-- Buttons --}}
+                    <div class="col-12 col-md-3 col-lg-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm px-4">
+                            <i class="bi bi-funnel me-1"></i>Filter
+                        </button>
+                        @if(request()->hasAny(['search', 'status']))
+                            <a href="{{ route('my-legalizations.index') }}" class="btn btn-outline-secondary btn-sm px-3">
+                                <i class="bi bi-x-lg me-1"></i>Reset
+                            </a>
+                        @endif
+                    </div>
+
                 </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- ═══════════════════════════
+         RESULTS COUNT
+    ═══════════════════════════ --}}
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <p class="mb-0 text-muted small">
+            @if($requests->total() > 0)
+                Menampilkan <strong>{{ $requests->firstItem() }}–{{ $requests->lastItem() }}</strong>
+                dari <strong>{{ $requests->total() }}</strong> permohonan
+                @if(request()->hasAny(['search','status']))
+                    <span class="ms-1 text-primary">(filter aktif)</span>
+                @endif
+            @else
+                Tidak ada permohonan ditemukan
+            @endif
+        </p>
+        <a href="{{ route('my-legalizations.create') }}"
+           class="btn btn-primary btn-sm d-none d-md-inline-flex">
+            <i class="bi bi-plus-lg me-1"></i>Permohonan Baru
+        </a>
+    </div>
+
+    {{-- ═══════════════════════════
+         TABLE CARD
+    ═══════════════════════════ --}}
+    <div class="card border-0 shadow-sm" style="border-radius:12px; overflow:hidden;">
+
+        @if($requests->isEmpty())
+            {{-- Empty state --}}
+            <div class="card-body text-center py-5">
+                <i class="bi bi-file-earmark-x text-muted d-block mb-3"
+                   style="font-size:3.5rem; opacity:.25;"></i>
+                <h6 class="fw-semibold mb-1">
+                    @if(request()->hasAny(['search','status']))
+                        Tidak Ada Hasil Ditemukan
+                    @else
+                        Belum Ada Permohonan
+                    @endif
+                </h6>
+                <p class="text-muted small mb-3">
+                    @if(request()->hasAny(['search','status']))
+                        Tidak ada permohonan yang cocok. Coba ubah kata kunci atau reset filter.
+                    @else
+                        Mulai dengan membuat permohonan legalisir dokumen pertama Anda.
+                    @endif
+                </p>
+                @if(request()->hasAny(['search','status']))
+                    <a href="{{ route('my-legalizations.index') }}"
+                       class="btn btn-outline-secondary btn-sm me-2">
+                        <i class="bi bi-x-lg me-1"></i>Reset Filter
+                    </a>
+                @endif
+                <a href="{{ route('my-legalizations.create') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i>Buat Permohonan
+                </a>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    @if($requests->isEmpty())
-                        <div class="text-center py-12">
-                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">No legalization requests found.</h3>
-                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Get started by creating a new request.</p>
-                            <div class="mt-6">
-                                <a href="{{ route('my-legalizations.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    {{ __('New Request') }}
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-size:.875rem;">
+                    <thead style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
+                        <tr>
+                            <th class="px-4 py-3 text-muted fw-semibold"
+                                style="width:48px; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">#</th>
+                            <th class="px-3 py-3 text-muted fw-semibold"
+                                style="font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">No. Permohonan</th>
+                            <th class="px-3 py-3 text-muted fw-semibold"
+                                style="font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">Jenis Dokumen</th>
+                            <th class="px-3 py-3 text-muted fw-semibold text-center"
+                                style="width:80px; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">Kopi</th>
+                            <th class="px-3 py-3 text-muted fw-semibold"
+                                style="font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">Status</th>
+                            <th class="px-3 py-3 text-muted fw-semibold"
+                                style="font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">Tanggal</th>
+                            <th class="px-3 py-3 text-muted fw-semibold text-center"
+                                style="width:130px; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($requests as $index => $item)
+                        @php
+                            // Bootstrap badge for status
+                            $statusBadge = match($item->status->value) {
+                                'draft'                 => ['secondary', 'bi-pencil',            'Draft'],
+                                'submitted'             => ['info',      'bi-send',              'Submitted'],
+                                'document_verification' => ['warning',   'bi-search',            'Verifikasi Dokumen'],
+                                'verified'              => ['primary',   'bi-check-circle',      'Terverifikasi'],
+                                'needs_revision'        => ['warning',   'bi-exclamation-triangle','Perlu Revisi'],
+                                'rejected'              => ['danger',    'bi-x-circle',          'Ditolak'],
+                                'processing'            => ['primary',   'bi-gear',              'Diproses'],
+                                'ready_for_pickup'      => ['success',   'bi-bag-check',         'Siap Diambil'],
+                                'completed'             => ['success',   'bi-check-all',         'Selesai'],
+                                'archived'              => ['dark',      'bi-archive',           'Diarsipkan'],
+                                default                 => ['secondary', 'bi-question-circle',   $item->status_label],
+                            };
+
+                            // Bootstrap badge for document type
+                            $typeBadge = match($item->document_type->value) {
+                                'diploma'             => 'primary',
+                                'academic_transcript' => 'success',
+                                'certificate'         => 'info',
+                                'other'               => 'secondary',
+                                default               => 'secondary',
+                            };
+                        @endphp
+                        <tr>
+                            {{-- Row number --}}
+                            <td class="px-4 text-muted small">
+                                {{ ($requests->currentPage() - 1) * $requests->perPage() + $index + 1 }}
+                            </td>
+
+                            {{-- Request number --}}
+                            <td class="px-3">
+                                <a href="{{ route('my-legalizations.show', $item) }}"
+                                   class="fw-semibold text-primary text-decoration-none"
+                                   title="{{ $item->request_number }}">
+                                    {{ $item->request_number }}
                                 </a>
-                            </div>
-                        </div>
-                    @else
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                <thead class="bg-gray-50 dark:bg-gray-700">
-                                    <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">No</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Request #</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Document Type</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Copies</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Date</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                    @foreach($requests as $index => $item)
-                                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                                                {{ ($requests->currentPage() - 1) * $requests->perPage() + $index + 1 }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-indigo-600 dark:text-indigo-400">
-                                                {{ $item->request_number }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm">
-                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->type_badge }}">
-                                                    {{ $item->type_label }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                                                {{ $item->copies }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm">
-                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->status_badge }}">
-                                                    {{ $item->status_label }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                                {{ $item->created_at->format('M d, Y') }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
-                                                <a href="{{ route('my-legalizations.show', $item) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 mr-2">View</a>
-                                                @if($item->isEditable())
-                                                    <a href="{{ route('my-legalizations.edit', $item) }}" class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300 mr-2">Edit</a>
-                                                @endif
-                                                @if($item->isSubmittable())
-                                                    <form action="{{ route('my-legalizations.submit', $item) }}" method="POST" class="inline">
-                                                        @csrf
-                                                        <button type="submit" class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 mr-2">Submit</button>
-                                                    </form>
-                                                @endif
-                                                @if($item->status->value === 'draft')
-                                                    <div x-data="{ showModal: false }">
-                                                        <button @click="showModal = true" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">Delete</button>
-                                                        <div x-show="showModal" x-transition class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
-                                                            <div class="flex items-center justify-center min-h-screen px-4">
-                                                                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showModal = false"></div>
-                                                                <div class="relative bg-white dark:bg-gray-800 rounded-lg max-w-md w-full mx-auto shadow-xl transform transition-all">
-                                                                    <div class="p-6">
-                                                                        <h3 class="text-lg font-medium text-center text-gray-900 dark:text-gray-100 mb-2">Delete Request</h3>
-                                                                        <p class="text-sm text-center text-gray-500 dark:text-gray-400 mb-6">Are you sure? This action cannot be undone.</p>
-                                                                        <div class="flex justify-center gap-3">
-                                                                            <button @click="showModal = false" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md text-sm">Cancel</button>
-                                                                            <form action="{{ route('my-legalizations.destroy', $item) }}" method="POST" class="inline">
-                                                                                @csrf
-                                                                                @method('DELETE')
-                                                                                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm">Delete</button>
-                                                                            </form>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="mt-4">{{ $requests->links() }}</div>
-                    @endif
+                                @if($item->purpose)
+                                    <br>
+                                    <span class="text-muted small text-truncate d-inline-block"
+                                          style="max-width:180px;" title="{{ $item->purpose }}">
+                                        {{ $item->purpose }}
+                                    </span>
+                                @endif
+                            </td>
+
+                            {{-- Document type --}}
+                            <td class="px-3">
+                                <span class="badge bg-light text-dark border fw-normal"
+                                      style="font-size:.75rem;">
+                                    {{ $item->type_label }}
+                                </span>
+                            </td>
+
+                            {{-- Copies --}}
+                            <td class="px-3 text-center fw-semibold small">
+                                {{ $item->copies }}
+                            </td>
+
+                            {{-- Status --}}
+                            <td class="px-3">
+                                <span class="badge bg-light text-dark border fw-normal"
+                                      style="font-size:.75rem;">
+                                    <i class="bi {{ $statusBadge[1] }} me-1"></i>{{ $statusBadge[2] }}
+                                </span>
+                                @if($item->status->value === 'needs_revision' && $item->verification_notes)
+                                    <br>
+                                    <small class="text-warning" style="font-size:.7rem; cursor:pointer;"
+                                           data-bs-toggle="tooltip" title="{{ $item->verification_notes }}">
+                                        <i class="bi bi-chat-left-text me-1"></i>Lihat catatan
+                                    </small>
+                                @endif
+                            </td>
+
+                            {{-- Date --}}
+                            <td class="px-3 text-muted small text-nowrap">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ $item->created_at->format('d M Y') }}
+                                @if($item->submitted_at)
+                                    <br>
+                                    <span style="font-size:.7rem;">
+                                        <i class="bi bi-send me-1 text-info"></i>{{ $item->submitted_at->format('d M Y') }}
+                                    </span>
+                                @endif
+                            </td>
+
+                            {{-- Actions --}}
+                            <td class="px-3 text-center text-nowrap">
+                                <div class="d-inline-flex gap-1">
+
+                                    {{-- View --}}
+                                    <a href="{{ route('my-legalizations.show', $item) }}"
+                                       class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center"
+                                       style="width:30px; height:30px; padding:0;"
+                                       data-bs-toggle="tooltip" title="Lihat Detail"
+                                       aria-label="Lihat detail {{ $item->request_number }}">
+                                        <i class="bi bi-eye" style="font-size:.8rem;"></i>
+                                    </a>
+
+                                    {{-- Edit --}}
+                                    @if($item->isEditable())
+                                        <a href="{{ route('my-legalizations.edit', $item) }}"
+                                           class="btn btn-sm btn-outline-warning d-flex align-items-center justify-content-center"
+                                           style="width:30px; height:30px; padding:0;"
+                                           data-bs-toggle="tooltip" title="Edit"
+                                           aria-label="Edit {{ $item->request_number }}">
+                                            <i class="bi bi-pencil" style="font-size:.8rem;"></i>
+                                        </a>
+                                    @endif
+
+                                    {{-- Submit --}}
+                                    @if($item->isSubmittable())
+                                        <form action="{{ route('my-legalizations.submit', $item) }}"
+                                              method="POST" class="d-inline">
+                                            @csrf
+                                            <span data-bs-toggle="tooltip" title="Submit untuk Ditinjau"
+                                                  style="display:inline-flex;">
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-success d-flex align-items-center justify-content-center"
+                                                        style="width:30px; height:30px; padding:0;"
+                                                        aria-label="Submit {{ $item->request_number }}"
+                                                        onclick="return confirm('Submit permohonan ini untuk ditinjau?')">
+                                                    <i class="bi bi-send" style="font-size:.8rem;"></i>
+                                                </button>
+                                            </span>
+                                        </form>
+                                    @endif
+
+                                    {{-- Delete (draft only) --}}
+                                    @if($item->status->value === 'draft')
+                                        <span data-bs-toggle="tooltip" title="Hapus"
+                                              style="display:inline-flex;">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center"
+                                                    style="width:30px; height:30px; padding:0;"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal{{ $item->id }}"
+                                                    aria-label="Hapus {{ $item->request_number }}">
+                                                <i class="bi bi-trash" style="font-size:.8rem;"></i>
+                                            </button>
+                                        </span>
+                                    @endif
+
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- Pagination --}}
+            @if($requests->hasPages())
+                <div class="px-4 py-3 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <p class="text-muted small mb-0">
+                        Halaman {{ $requests->currentPage() }} dari {{ $requests->lastPage() }}
+                    </p>
+                    <div>{{ $requests->withQueryString()->links() }}</div>
+                </div>
+            @endif
+        @endif
+    </div>
+
+    {{-- ═══════════════════════════
+         DELETE MODALS
+    ═══════════════════════════ --}}
+    @foreach($requests as $item)
+        @if($item->status->value === 'draft')
+        <div class="modal fade" id="deleteModal{{ $item->id }}" tabindex="-1"
+             aria-labelledby="deleteLabel{{ $item->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border-radius:12px; border:none;">
+                    <div class="modal-header border-bottom-0 pb-0">
+                        <h5 class="modal-title fw-semibold text-danger"
+                            id="deleteLabel{{ $item->id }}">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Hapus Permohonan
+                        </h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body py-3">
+                        <p class="small mb-0">
+                            Apakah Anda yakin ingin menghapus permohonan
+                            <strong>{{ $item->request_number }}</strong>?
+                            Tindakan ini tidak dapat dibatalkan.
+                        </p>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light btn-sm"
+                                data-bs-dismiss="modal">Batal</button>
+                        <form action="{{ route('my-legalizations.destroy', $item) }}"
+                              method="POST" class="d-inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash me-1"></i>Ya, Hapus
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+        @endif
+    @endforeach
+
+    @push('scripts')
+    <script>
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el, { trigger: 'hover' });
+        });
+    </script>
+    @endpush
+
 </x-app-layout>

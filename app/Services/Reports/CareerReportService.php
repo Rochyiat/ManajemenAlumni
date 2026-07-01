@@ -66,8 +66,8 @@ class CareerReportService
     {
         return [
             'Total Lowongan' => $data->count(),
-            'Aktif' => $data->filter(fn ($j) => $j->status?->value === 'published')->count(),
-            'Ditutup' => $data->filter(fn ($j) => $j->status?->value === 'closed')->count(),
+            'Aktif' => $data->filter(fn ($j) => $j->status === 'published')->count(),
+            'Ditutup' => $data->filter(fn ($j) => $j->status === 'closed')->count(),
         ];
     }
 

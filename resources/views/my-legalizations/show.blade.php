@@ -1,138 +1,207 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Legalization Request Detail') }}
-            </h2>
-            <a href="{{ route('my-legalizations.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                {{ __('Back to List') }}
-            </a>
+    <x-slot name="pageTitle">{{ __('Legalization Request Detail') }}</x-slot>
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-file-earmark-text me-2 text-primary"></i>{{ __('Legalization Request Detail') }}
+        </h5>
+        <a href="{{ route('my-legalizations.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> {{ __('Back to List') }}
+        </a>
+    </div>
+
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" style="border-radius:10px; font-size:.85rem;" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
-    </x-slot>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" style="border-radius:10px; font-size:.85rem;" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-green-100 border border-green-300 text-green-700" role="alert">{{ session('success') }}</div>
-            @endif
-            @if(session('error'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-red-100 border border-red-300 text-red-700" role="alert">{{ session('error') }}</div>
-            @endif
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <div class="flex justify-between items-start mb-4">
-                    <div>
-                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">{{ $legalization->request_number }}</h3>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Created: {{ $legalization->created_at->format('d M Y, H:i') }}</p>
-                    </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $legalization->status_badge_class }}">
-                        {{ $legalization->status_label }}
-                    </span>
+    {{-- Detail Card --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-start justify-content-between mb-4">
+                <div>
+                    <h5 class="fw-semibold mb-1">{{ $legalization->request_number }}</h5>
+                    <p class="small text-muted mb-0">Created: {{ $legalization->created_at->format('d M Y, H:i') }}</p>
                 </div>
-                <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <dt class="text-sm text-gray-500 dark:text-gray-400">Document Type</dt>
-                        <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $legalization->document_type_label }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm text-gray-500 dark:text-gray-400">Document Number</dt>
-                        <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $legalization->document_number ?: '-' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm text-gray-500 dark:text-gray-400">Copies</dt>
-                        <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $legalization->copies }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm text-gray-500 dark:text-gray-400">Purpose</dt>
-                        <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $legalization->purpose ?: '-' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm text-gray-500 dark:text-gray-400">Estimated Ready</dt>
-                        <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $legalization->estimated_ready_date ? $legalization->estimated_ready_date->format('d M Y') : '-' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm text-gray-500 dark:text-gray-400">Notes</dt>
-                        <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $legalization->notes ?: '-' }}</dd>
-                    </div>
-                </dl>
-                @if($legalization->uploaded_document)
-                    <div class="mt-4">
-                        <a href="{{ $legalization->uploaded_document_url }}" target="_blank" class="inline-flex items-center text-sm text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">
-                            📄 View Uploaded Document
-                        </a>
-                    </div>
-                @endif
+                <span class="badge bg-light text-dark border fw-normal">{{ $legalization->status_label }}</span>
             </div>
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Status Timeline</h3>
-                <div class="relative">
-                    <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700"></div>
-                    <ol class="space-y-6">
-                        @foreach($legalization->timeline as $index => $event)
-                            <li class="relative pl-10">
-                                <div class="absolute left-2.5 top-1 w-3 h-3 rounded-full
-                                    @if($event['completed']) bg-green-500
-                                    @elseif($event['current']) bg-indigo-600 animate-pulse
-                                    @else bg-gray-300 dark:bg-gray-600
-                                    @endif">
-                                </div>
-                                <div>
-                                    <p class="text-sm font-medium text-gray-900 dark:text-gray-100 {{ $event['completed'] || $event['current'] ? '' : 'text-gray-400 dark:text-gray-500' }}">
-                                        {{ $event['label'] }}
-                                    </p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">
-                                        @if($event['current'])
-                                            In progress
-                                        @elseif($event['completed'])
-                                            {{ $event['date'] ? $event['date']->format('d M Y, H:i') : 'Completed' }}
-                                        @else
-                                            Pending
-                                        @endif
-                                    </p>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ol>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <p class="small text-muted mb-1">Document Type</p>
+                    <p class="mb-0 fw-medium">{{ $legalization->document_type_label }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="small text-muted mb-1">Document Number</p>
+                    <p class="mb-0 fw-medium">{{ $legalization->document_number ?: '-' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="small text-muted mb-1">Copies</p>
+                    <p class="mb-0 fw-medium">{{ $legalization->copies }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="small text-muted mb-1">Purpose</p>
+                    <p class="mb-0 fw-medium">{{ $legalization->purpose ?: '-' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="small text-muted mb-1">Estimated Ready</p>
+                    <p class="mb-0 fw-medium">{{ $legalization->estimated_ready_date ? $legalization->estimated_ready_date->format('d M Y') : '-' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="small text-muted mb-1">Notes</p>
+                    <p class="mb-0 fw-medium">{{ $legalization->notes ?: '-' }}</p>
                 </div>
             </div>
-
-            @if($legalization->rejection_reason)
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-red-500">
-                    <h3 class="text-lg font-medium text-red-700 dark:text-red-400 mb-2">Rejection Reason</h3>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">{{ $legalization->rejection_reason }}</p>
-                </div>
-            @endif
-
-            @if($legalization->isSubmittable() || $legalization->isCancellable())
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Actions</h3>
-                    <div class="flex gap-3">
-                        @if($legalization->isSubmittable())
-                            <form action="{{ route('my-legalizations.submit', $legalization) }}" method="POST" onsubmit="return confirm('Submit this request for review?');">
-                                @csrf
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-500 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    Submit
-                                </button>
-                            </form>
-                        @endif
-                        @if($legalization->isCancellable())
-                            <form action="{{ route('my-legalizations.cancel', $legalization) }}" method="POST" onsubmit="return confirm('Cancel this request?');">
-                                @csrf
-                                @method('PUT')
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 focus:bg-red-700 active:bg-red-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    Cancel
-                                </button>
-                            </form>
-                        @endif
-                        @if(in_array($legalization->status->value, ['draft', 'rejected']))
-                            <a href="{{ route('my-legalizations.edit', $legalization) }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                Edit
-                            </a>
-                        @endif
-                    </div>
+            @if($legalization->uploaded_document)
+                <div class="mt-3">
+                    <a href="{{ $legalization->uploaded_document_url }}" target="_blank" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark"></i> View Uploaded Document
+                    </a>
                 </div>
             @endif
         </div>
     </div>
+
+    {{-- Timeline Card --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <h6 class="fw-semibold mb-4">Status Timeline</h6>
+            <div class="position-relative" style="padding-left:1.5rem;">
+                <div class="position-absolute start-2 top-0 bottom-0" style="width:2px;background:#e2e8f0;"></div>
+                <ol class="list-unstyled mb-0">
+                    @foreach($legalization->timeline as $index => $event)
+                        <li class="position-relative mb-4" style="padding-left:.75rem;">
+                            <div class="position-absolute rounded-circle border border-2"
+                                 style="width:12px;height:12px;left:-1.85rem;top:4px;
+                                        background:{{ $event['completed'] ? '#198754' : ($event['current'] ? '#6366f1' : '#e2e8f0') }};
+                                        border-color:{{ $event['completed'] ? '#198754' : ($event['current'] ? '#6366f1' : '#e2e8f0') }};
+                                        {{ $event['current'] ? 'animation:pulse 2s infinite;' : '' }}">
+                            </div>
+                            <div>
+                                <p class="mb-0 small fw-medium {{ $event['completed'] || $event['current'] ? 'text-dark' : 'text-muted' }}">
+                                    {{ $event['label'] }}
+                                </p>
+                                <p class="mb-0 small text-muted">
+                                    @if($event['current'])
+                                        In progress
+                                    @elseif($event['completed'])
+                                        {{ $event['date'] ? $event['date']->format('d M Y, H:i') : 'Completed' }}
+                                    @else
+                                        Pending
+                                    @endif
+                                </p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    {{-- Rejection Reason --}}
+    @if($legalization->rejection_reason)
+        <div class="card border-0 shadow-sm mb-4 border-start border-danger border-4" style="border-radius:12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold text-danger mb-2">
+                    <i class="bi bi-x-circle me-1"></i>Rejection Reason
+                </h6>
+                <p class="mb-0 small">{{ $legalization->rejection_reason }}</p>
+            </div>
+        </div>
+    @endif
+
+    {{-- Actions --}}
+    @if($legalization->isSubmittable() || $legalization->isCancellable() || in_array($legalization->status->value, ['draft', 'rejected']))
+        <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold mb-3">Actions</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                    @if($legalization->isSubmittable())
+                        <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
+                                data-bs-toggle="modal" data-bs-target="#submitModal">
+                            <i class="bi bi-send"></i> Submit
+                        </button>
+                    @endif
+                    @if($legalization->isCancellable())
+                        <button type="button" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1"
+                                data-bs-toggle="modal" data-bs-target="#cancelModal">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                    @endif
+                    @if(in_array($legalization->status->value, ['draft', 'rejected']))
+                        <a href="{{ route('my-legalizations.edit', $legalization) }}" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Submit Modal --}}
+    <div class="modal fade" id="submitModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:12px;border:none;">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-semibold text-primary">
+                        <i class="bi bi-send me-2"></i>Submit Request
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="small mb-0">Submit this request for review? This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <form action="{{ route('my-legalizations.submit', $legalization) }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-send me-1"></i> Yes, Submit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Cancel Modal --}}
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:12px;border:none;">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-semibold text-danger">
+                        <i class="bi bi-x-circle me-2"></i>Cancel Request
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="small mb-0">Are you sure you want to cancel this request? This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button>
+                    <form action="{{ route('my-legalizations.cancel', $legalization) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('PUT')
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="bi bi-x-circle me-1"></i> Yes, Cancel
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
 </x-app-layout>

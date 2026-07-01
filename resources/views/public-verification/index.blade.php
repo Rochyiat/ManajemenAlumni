@@ -1,22 +1,26 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Document Verification') }}
-        </h2>
-    </x-slot>
+    <x-slot name="pageTitle">{{ __('Document Verification') }}</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 text-center">
-                <div class="text-4xl mb-4">🔍</div>
-                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">QR Verification Portal</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                    This feature will allow public verification of legalized documents via QR code scanning.
-                    Coming soon in a future release.
-                </p>
-                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Verification Code</p>
-                    <p class="text-sm font-mono font-medium text-gray-900 dark:text-gray-100">{{ $code }}</p>
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-shield-check me-2 text-success"></i>{{ __('Document Verification') }}
+        </h5>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm text-center" style="border-radius:12px;">
+                <div class="card-body py-5">
+                    <i class="bi bi-qr-code display-1 text-muted mb-4 d-block" style="opacity:.3;"></i>
+                    <h5 class="fw-semibold mb-2">QR Verification Portal</h5>
+                    <p class="small text-muted mb-4">
+                        This feature will allow public verification of legalized documents via QR code scanning.
+                        Coming soon in a future release.
+                    </p>
+                    <div class="bg-light rounded-3 p-3 d-inline-block">
+                        <p class="small text-muted mb-1">Verification Code</p>
+                        <p class="mb-0 fw-bold font-monospace">{{ $code }}</p>
+                    </div>
                 </div>
             </div>
         </div>

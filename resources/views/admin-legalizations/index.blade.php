@@ -1,101 +1,148 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Admin - Legalization Management') }}
-        </h2>
-    </x-slot>
+    <x-slot name="pageTitle">Admin - Legalization Management</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ $stats['total'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Total Requests</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-yellow-600">{{ $stats['pending_verification'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Pending Verification</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-green-600">{{ $stats['completed'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Completed</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 text-center">
-                    <div class="text-2xl font-bold text-red-600">{{ $stats['rejected'] }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Rejected</div>
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-archive me-2 text-primary"></i>Semua Permintaan
+        </h5>
+    </div>
+
+    {{-- Stats --}}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-dark">{{ $stats['total'] }}</div>
+                    <span class="small text-muted">Total Requests</span>
                 </div>
             </div>
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4 mb-6">
-                <form action="{{ route('admin-legalizations.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search number, name..."
-                        class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                    <select name="status" class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                        <option value="">All Status</option>
-                        @foreach(\App\Enums\LegalizationStatus::cases() as $s)
-                            <option value="{{ $s->value }}" {{ request('status') === $s->value ? 'selected' : '' }}>{{ $s->label() }}</option>
-                        @endforeach
-                    </select>
-                    <select name="document_type" class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                        <option value="">All Types</option>
-                        @foreach(\App\Enums\DocumentType::cases() as $dt)
-                            <option value="{{ $dt->value }}" {{ request('document_type') === $dt->value ? 'selected' : '' }}>{{ $dt->label() }}</option>
-                        @endforeach
-                    </select>
-                    <input type="date" name="submitted_from" value="{{ request('submitted_from') }}" placeholder="From"
-                        class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                    <input type="date" name="submitted_to" value="{{ request('submitted_to') }}" placeholder="To"
-                        class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                        {{ __('Filter') }}
-                    </button>
-                </form>
-            </div>
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    <h3 class="text-lg font-medium mb-4">All Requests ({{ $requests->total() }})</h3>
-                    @if($requests->count() > 0)
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                <thead class="bg-gray-50 dark:bg-gray-700">
-                                    <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Request #</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Alumni</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Document</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Submitted</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Status</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Verified By</th>
-                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                    @foreach($requests as $req)
-                                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">{{ $req->request_number }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $req->alumni?->full_name ?? '-' }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $req->document_type_label }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $req->submitted_at?->format('d M Y') ?? '-' }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap">
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $req->status_badge_class }}">
-                                                    {{ $req->status_label }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $req->verifier?->name ?? '-' }}</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-right text-sm">
-                                                <a href="{{ route('admin-legalizations.show', $req) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">View</a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="mt-4">{{ $requests->links() }}</div>
-                    @else
-                        <p class="text-gray-500 dark:text-gray-400 text-center py-8">No legalization requests found.</p>
-                    @endif
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-warning">{{ $stats['pending_verification'] }}</div>
+                    <span class="small text-muted">Pending Verification</span>
                 </div>
             </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-success">{{ $stats['completed'] }}</div>
+                    <span class="small text-muted">Completed</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+                <div class="card-body py-3">
+                    <div class="fw-bold fs-4 text-danger">{{ $stats['rejected'] }}</div>
+                    <span class="small text-muted">Rejected</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Filter --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <form method="GET" action="{{ route('admin-legalizations.index') }}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Request number, name..." class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">All Status</option>
+                            @foreach(\App\Enums\LegalizationStatus::cases() as $s)
+                                <option value="{{ $s->value }}" {{ request('status') === $s->value ? 'selected' : '' }}>{{ $s->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Document Type</label>
+                        <select name="document_type" class="form-select form-select-sm">
+                            <option value="">All Types</option>
+                            @foreach(\App\Enums\DocumentType::cases() as $dt)
+                                <option value="{{ $dt->value }}" {{ request('document_type') === $dt->value ? 'selected' : '' }}>{{ $dt->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">From</label>
+                        <input type="date" name="submitted_from" value="{{ request('submitted_from') }}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">To</label>
+                        <input type="date" name="submitted_to" value="{{ request('submitted_to') }}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                        @if(request()->hasAny(['search', 'status', 'document_type', 'submitted_from', 'submitted_to']))
+                            <a href="{{ route('admin-legalizations.index') }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-x-lg"></i> Clear
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Table --}}
+    <div class="card border-0 shadow-sm" style="border-radius:12px;">
+        <div class="card-body p-0">
+            @if($requests->isEmpty())
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-archive fs-1 d-block mb-2" style="opacity:.25;"></i>
+                    <h6 class="fw-semibold mb-1">No legalization requests found.</h6>
+                    <p class="small mb-0">All requests will appear here once alumni submit them.</p>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle" style="font-size:.82rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Request #</th>
+                                <th>Alumni</th>
+                                <th>Document</th>
+                                <th>Submitted</th>
+                                <th>Status</th>
+                                <th>Verified By</th>
+                                <th class="pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($requests as $req)
+                                <tr>
+                                    <td class="ps-4 text-nowrap">{{ $req->request_number }}</td>
+                                    <td class="text-nowrap">{{ $req->alumni?->full_name ?? '-' }}</td>
+                                    <td class="text-nowrap">{{ $req->document_type_label }}</td>
+                                    <td class="text-nowrap text-muted">{{ $req->submitted_at?->format('d M Y') ?? '-' }}</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border fw-normal">{{ $req->status_label }}</span>
+                                    </td>
+                                    <td class="text-nowrap text-muted">{{ $req->verifier?->name ?? '-' }}</td>
+                                    <td>
+                                        <a href="{{ route('admin-legalizations.show', $req) }}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @if($requests->hasPages())
+                    <div class="p-3 border-top">
+                        {{ $requests->links() }}
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 </x-app-layout>

@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Enums\AchievementStatus;
 use App\Models\Achievement;
 use App\Models\Alumni;
+use App\Models\User;
+use App\Notifications\NewAchievementSubmitted;
 use Illuminate\Http\UploadedFile;
 
 class AchievementSubmissionService
@@ -44,7 +46,14 @@ class AchievementSubmissionService
             'status' => AchievementStatus::Submitted,
         ]);
 
-        return $achievement->fresh();
+        $fresh = $achievement->fresh(['alumni']);
+
+        // Notify all Administrators and Operators
+        User::role(['Administrator', 'Operator'])->each(
+            fn ($user) => $user->notify(new NewAchievementSubmitted($fresh))
+        );
+
+        return $fresh;
     }
 
     public function resubmitAfterRevision(Achievement $achievement, array $data): Achievement

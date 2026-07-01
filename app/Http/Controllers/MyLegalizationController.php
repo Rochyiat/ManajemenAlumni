@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreLegalizationRequest;
 use App\Http\Requests\UpdateLegalizationRequest;
 use App\Models\LegalizationRequest;
+use App\Models\User;
+use App\Notifications\NewLegalizationRequest;
 use App\Services\LegalizationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;

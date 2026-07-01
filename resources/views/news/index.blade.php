@@ -1,254 +1,475 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('News Management') }}
-            </h2>
-            <div class="flex items-center gap-2">
+    <x-slot name="pageTitle">News Management</x-slot>
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-newspaper me-2 text-primary"></i>News Management
+            </h5>
+            <p class="text-muted small mb-0 mt-1">Create, manage, and publish news articles.</p>
+        </div>
+        @can('create news')
+            <a href="{{ route('news.create') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-lg"></i> Add News
+            </a>
+        @endcan
+    </div>
+
+    {{-- Flash messages --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4 shadow-sm"
+             style="border-radius:10px; font-size:.85rem;" role="alert">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <span>{{ session('success') }}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-4 shadow-sm"
+             style="border-radius:10px; font-size:.85rem;" role="alert">
+            <i class="bi bi-exclamation-circle-fill fs-5"></i>
+            <span>{{ session('error') }}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    {{-- ── Stats Bar ── --}}
+    <div class="row g-3 mb-4">
+        @php
+            $statItems = [
+                ['label' => 'Total Articles', 'value' => $stats['total'],     'color' => 'primary',   'icon' => 'bi-journals'],
+                ['label' => 'Draft',          'value' => $stats['draft'],     'color' => 'warning',   'icon' => 'bi-pencil-square'],
+                ['label' => 'Published',      'value' => $stats['published'], 'color' => 'success',   'icon' => 'bi-check-circle'],
+                ['label' => 'Archived',       'value' => $stats['archived'],  'color' => 'secondary', 'icon' => 'bi-archive'],
+            ];
+        @endphp
+        @foreach($statItems as $s)
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
+                    <div class="card-body d-flex align-items-center gap-3 py-3">
+                        <span class="d-flex align-items-center justify-content-center bg-{{ $s['color'] }} bg-opacity-10 text-{{ $s['color'] }} rounded-circle flex-shrink-0"
+                              style="width:44px;height:44px;">
+                            <i class="bi {{ $s['icon'] }} fs-5"></i>
+                        </span>
+                        <div>
+                            <div class="text-muted small">{{ $s['label'] }}</div>
+                            <div class="fs-4 fw-bold text-{{ $s['color'] }} lh-1 mt-1">{{ $s['value'] }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- ── Filter Card ── --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <form method="GET" action="{{ route('news.index') }}">
+
+                {{-- Hidden sort value --}}
+                <input type="hidden" name="sort" id="sortInput" value="{{ request('sort', 'desc') }}">
+
+                {{-- Row 1: filter inputs --}}
+                <div class="row g-2 mb-2">
+
+                    {{-- Search --}}
+                    <div class="col-12 col-md-4 col-lg-3">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-search me-1"></i>Search
+                        </label>
+                        <input type="text" name="search" value="{{ request('search') }}"
+                               placeholder="Title, content, excerpt…"
+                               class="form-control form-control-sm">
+                    </div>
+
+                    {{-- Category --}}
+                    <div class="col-6 col-md-2 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-tag me-1"></i>Category
+                        </label>
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat['value'] }}"
+                                        {{ request('category') === $cat['value'] ? 'selected' : '' }}>
+                                    {{ $cat['label'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Status --}}
+                    <div class="col-6 col-md-2 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-toggles me-1"></i>Status
+                        </label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option value="draft"     {{ request('status') === 'draft'     ? 'selected' : '' }}>Draft</option>
+                            <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Published</option>
+                            <option value="archived"  {{ request('status') === 'archived'  ? 'selected' : '' }}>Archived</option>
+                        </select>
+                    </div>
+
+                    {{-- Author --}}
+                    <div class="col-6 col-md-2 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-person me-1"></i>Author
+                        </label>
+                        <select name="author_id" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            @foreach($authors as $author)
+                                <option value="{{ $author->id }}"
+                                        {{ request('author_id') == $author->id ? 'selected' : '' }}>
+                                    {{ $author->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Date From --}}
+                    <div class="col-6 col-md-2 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-calendar-event me-1"></i>From
+                        </label>
+                        <input type="date" name="published_from"
+                               value="{{ request('published_from') }}"
+                               class="form-control form-control-sm">
+                    </div>
+
+                    {{-- Date To --}}
+                    <div class="col-6 col-md-2 col-lg-1">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-calendar-check me-1"></i>To
+                        </label>
+                        <input type="date" name="published_to"
+                               value="{{ request('published_to') }}"
+                               class="form-control form-control-sm">
+                    </div>
+
+                </div>
+
+                {{-- Row 2: stable action strip — always same width, never reflows --}}
+                <div class="d-flex align-items-center gap-1 pt-1">
+
+                    {{-- Filter --}}
+                    <button type="submit"
+                            class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 flex-shrink-0">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+
+                    {{-- Reset: always rendered, invisible when nothing is active --}}
+                    @php $hasFilter = request()->hasAny(['search','category','status','author_id','published_from','published_to']); @endphp
+                    <a href="{{ route('news.index') }}"
+                       class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 flex-shrink-0"
+                       style="{{ $hasFilter ? '' : 'visibility:hidden;' }}"
+                       tabindex="{{ $hasFilter ? '0' : '-1' }}"
+                       aria-hidden="{{ $hasFilter ? 'false' : 'true' }}">
+                        <i class="bi bi-x-lg"></i> Reset
+                    </a>
+
+                    {{-- Divider --}}
+                    <div class="vr mx-1 align-self-center" style="height:20px;"></div>
+
+                    {{-- Sort: Newest --}}
+                    <button type="button"
+                            onclick="setSortAndSubmit('desc')"
+                            class="btn btn-sm flex-shrink-0 {{ request('sort','desc') === 'desc' ? 'btn-primary' : 'btn-outline-secondary' }} d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-sort-down"></i>
+                        <span class="d-none d-sm-inline">Newest</span>
+                    </button>
+
+                    {{-- Sort: Oldest --}}
+                    <button type="button"
+                            onclick="setSortAndSubmit('asc')"
+                            class="btn btn-sm flex-shrink-0 {{ request('sort','desc') === 'asc' ? 'btn-primary' : 'btn-outline-secondary' }} d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-sort-up"></i>
+                        <span class="d-none d-sm-inline">Oldest</span>
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    {{-- ── Results header ── --}}
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <p class="mb-0 text-muted small">
+            @if($news->total() > 0)
+                Showing <strong>{{ $news->firstItem() }}–{{ $news->lastItem() }}</strong>
+                of <strong>{{ $news->total() }}</strong> articles
+                @if(request()->hasAny(['search','category','status','author_id','published_from','published_to']))
+                    <span class="ms-1 badge bg-primary bg-opacity-10 text-primary" style="font-size:.7rem;">filter active</span>
+                @endif
+            @else
+                No articles found
+            @endif
+        </p>
+    </div>
+
+    {{-- ── News Card Grid ── --}}
+    @if($news->isEmpty())
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-newspaper text-muted d-block mb-3" style="font-size:3.5rem; opacity:.25;"></i>
+                <h6 class="fw-semibold mb-1">
+                    {{ request()->hasAny(['search','category','status']) ? 'No Results Found' : 'No News Articles Yet' }}
+                </h6>
+                <p class="text-muted small mb-3">
+                    {{ request()->hasAny(['search','category','status']) ? 'Try adjusting your filters.' : 'Get started by creating the first news article.' }}
+                </p>
+                @if(request()->hasAny(['search','category','status']))
+                    <a href="{{ route('news.index') }}" class="btn btn-outline-secondary btn-sm me-2">
+                        <i class="bi bi-x-lg me-1"></i>Reset Filters
+                    </a>
+                @endif
                 @can('create news')
-                    <a href="{{ route('news.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                        {{ __('Add News') }}
+                    <a href="{{ route('news.create') }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Add News
                     </a>
                 @endcan
             </div>
         </div>
-    </x-slot>
+    @else
+        <div class="row g-4 mb-4">
+            @foreach($news as $item)
+                @php
+                    $statusBadge = match($item->status->value) {
+                        'published' => ['success',   'bi-check-circle',  'Published'],
+                        'draft'     => ['warning',   'bi-pencil',        'Draft'],
+                        'archived'  => ['secondary', 'bi-archive',       'Archived'],
+                        default     => ['secondary', 'bi-question-circle', $item->status_label],
+                    };
+                @endphp
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="card border-0 shadow-sm h-100 news-card position-relative" style="border-radius:12px; overflow:hidden; transition:all .2s ease;">
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-green-100 border border-green-300 text-green-700" role="alert">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="mb-4 px-4 py-3 rounded relative bg-red-100 border border-red-300 text-red-700" role="alert">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total News</div>
-                    <div class="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{{ $stats['total'] }}</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Draft</div>
-                    <div class="mt-1 text-2xl font-bold text-yellow-600">{{ $stats['draft'] }}</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Published</div>
-                    <div class="mt-1 text-2xl font-bold text-green-600">{{ $stats['published'] }}</div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-4">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Archived</div>
-                    <div class="mt-1 text-2xl font-bold text-red-600">{{ $stats['archived'] }}</div>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
-                <div class="p-6">
-                    <form method="GET" action="{{ route('news.index') }}" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search</label>
-                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Title, Content, Excerpt..."
-                                    class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
-                                <select name="category" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Categories</option>
-                                    @foreach($categories as $cat)
-                                        <option value="{{ $cat['value'] }}" {{ request('category') === $cat['value'] ? 'selected' : '' }}>{{ $cat['label'] }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
-                                <select name="status" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Statuses</option>
-                                    <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                                    <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Published</option>
-                                    <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Archived</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Author</label>
-                                <select name="author_id" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Authors</option>
-                                    @foreach($authors as $author)
-                                        <option value="{{ $author->id }}" {{ request('author_id') == $author->id ? 'selected' : '' }}>{{ $author->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Published From</label>
-                                <input type="date" name="published_from" value="{{ request('published_from') }}"
-                                    class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Published To</label>
-                                <input type="date" name="published_to" value="{{ request('published_to') }}"
-                                    class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                {{ __('Filter') }}
-                            </button>
-                            @if(request()->hasAny(['search', 'category', 'status', 'author_id', 'published_from', 'published_to']))
-                                <a href="{{ route('news.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    {{ __('Clear Filters') }}
-                                </a>
+                        {{-- Featured image --}}
+                        <div style="aspect-ratio:16/9; overflow:hidden; background:#f1f5f9; position:relative;">
+                            @if($item->featured_image_url)
+                                <img src="{{ $item->featured_image_url }}"
+                                     alt="{{ $item->title }}"
+                                     style="width:100%; height:100%; object-fit:cover; display:block; transition:transform .3s;">
+                            @else
+                                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted"
+                                     style="position:absolute;inset:0;">
+                                    <i class="bi bi-image" style="font-size:2.5rem; opacity:.3;"></i>
+                                    <span class="small mt-1" style="opacity:.4;">No Image</span>
+                                </div>
                             @endif
-                            <div class="flex-1"></div>
-                            <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                                <span>Total: {{ $news->total() }}</span>
-                                <span>|</span>
-                                <span>Sort:</span>
-                                <a href="{{ route('news.index', array_merge(request()->query(), ['sort' => 'asc'])) }}"
-                                    class="text-xs px-2 py-1 rounded {{ request('sort', 'desc') === 'asc' ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300' }}">Oldest</a>
-                                <a href="{{ route('news.index', array_merge(request()->query(), ['sort' => 'desc'])) }}"
-                                    class="text-xs px-2 py-1 rounded {{ request('sort', 'desc') === 'desc' ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300' }}">Newest</a>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    @if($news->isEmpty())
-                        <div class="text-center py-12">
-                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-                            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">No news found.</h3>
-                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Get started by creating a new article.</p>
-                            <div class="mt-6">
-                                @can('create news')
-                                    <a href="{{ route('news.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                        {{ __('Add News') }}
+                            {{-- Status badge overlay --}}
+                            <span class="position-absolute badge bg-{{ $statusBadge[0] }} d-inline-flex align-items-center gap-1"
+                                  style="top:10px; right:10px; font-size:.7rem; border-radius:20px;">
+                                <i class="bi {{ $statusBadge[1] }}"></i>{{ $statusBadge[2] }}
+                            </span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column px-4 py-3">
+
+                            {{-- Metadata: category + date --}}
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="small text-muted">
+                                    <i class="bi bi-tag me-1"></i>{{ $item->category?->label() ?? 'Uncategorized' }}
+                                </span>
+                                <span class="small text-muted">
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    {{ $item->published_at?->format('d M Y') ?? '—' }}
+                                </span>
+                            </div>
+
+                            {{-- Thin divider --}}
+                            <hr class="my-2">
+
+                            {{-- Title --}}
+                            <h5 class="fw-bold mb-2 lh-base" style="display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                                <a href="{{ route('news.show', $item) }}"
+                                   class="text-dark text-decoration-none stretched-link-off">{{ $item->title }}</a>
+                            </h5>
+
+                            {{-- Excerpt --}}
+                            @if($item->excerpt)
+                                <p class="text-muted small mb-3 flex-grow-1"
+                                   style="display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:.8rem; line-height:1.5;">
+                                    {{ $item->excerpt }}
+                                </p>
+                            @else
+                                <p class="text-muted small mb-3 flex-grow-1 fst-italic" style="font-size:.8rem;">No excerpt available.</p>
+                            @endif
+
+                            {{-- Author --}}
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="d-flex align-items-center justify-content-center bg-secondary bg-opacity-10 text-secondary rounded-circle flex-shrink-0"
+                                      style="width:26px;height:26px;font-size:.75rem;">
+                                    <i class="bi bi-person-fill"></i>
+                                </span>
+                                <span class="text-muted small">{{ $item->author?->name ?? 'Unknown Author' }}</span>
+                            </div>
+
+                        </div>
+
+                        {{-- Card footer: actions --}}
+                        <div class="card-footer bg-transparent border-top px-4 py-2 d-flex align-items-center justify-content-between gap-2 flex-wrap">
+
+                            <a href="{{ route('news.show', $item) }}"
+                               class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
+                               style="font-size:.75rem;">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+
+                            <div class="d-flex gap-1 flex-wrap">
+                                @can('edit news')
+                                    <a href="{{ route('news.edit', $item) }}"
+                                       class="btn btn-outline-warning btn-sm d-inline-flex align-items-center gap-1"
+                                       style="font-size:.75rem;">
+                                        <i class="bi bi-pencil"></i> Edit
                                     </a>
                                 @endcan
+
+                                @can('publish news')
+                                    @if($item->status->value === 'draft')
+                                        <form action="{{ route('news.publish', $item) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1"
+                                                    style="font-size:.75rem;">
+                                                <i class="bi bi-send"></i> Publish
+                                            </button>
+                                        </form>
+                                    @elseif($item->status->value === 'published')
+                                        <form action="{{ route('news.unpublish', $item) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+                                                    style="font-size:.75rem;">
+                                                <i class="bi bi-pause-circle"></i> Unpublish
+                                            </button>
+                                        </form>
+                                    @endif
+                                    @if($item->status->value !== 'archived')
+                                        <form action="{{ route('news.archive', $item) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+                                                    style="font-size:.75rem;">
+                                                <i class="bi bi-archive"></i> Archive
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endcan
+
+                                @can('delete news')
+                                    <button type="button"
+                                            class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1"
+                                            style="font-size:.75rem;"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteNewsModal"
+                                            data-id="{{ $item->id }}"
+                                            data-title="{{ e($item->title) }}"
+                                            data-action="{{ route('news.destroy', $item) }}">
+                                        <i class="bi bi-trash3"></i> Delete
+                                    </button>
+                                @endcan
                             </div>
+
                         </div>
-                    @else
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                <thead class="bg-gray-50 dark:bg-gray-700">
-                                    <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">No</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Image</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Title</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Category</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Author</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Published</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                    @foreach($news as $index => $item)
-                                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                                                {{ ($news->currentPage() - 1) * $news->perPage() + $index + 1 }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap">
-                                                @if($item->featured_image)
-                                                    <img src="{{ $item->featured_image_url }}" alt="{{ $item->title }}" class="h-10 w-10 rounded object-cover">
-                                                @else
-                                                    <div class="h-10 w-10 rounded bg-gray-300 dark:bg-gray-600 flex items-center justify-center">
-                                                        <span class="text-sm font-medium text-gray-600 dark:text-gray-300">N</span>
-                                                    </div>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-gray-100 max-w-[200px] truncate">
-                                                {{ $item->title }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm">
-                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->category_badge }}">
-                                                    {{ $item->category_label }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                                {{ $item->author?->name ?? '-' }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm">
-                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->status_badge }}">
-                                                    {{ $item->status_label }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                                {{ $item->published_at?->format('M d, Y') ?? '-' }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
-                                                <a href="{{ route('news.show', $item) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 mr-2">View</a>
-                                                @can('edit news')
-                                                    <a href="{{ route('news.edit', $item) }}" class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300 mr-2">Edit</a>
-                                                @endcan
-                                                @can('publish news')
-                                                    @if($item->status->value === 'draft')
-                                                        <form action="{{ route('news.publish', $item) }}" method="POST" class="inline">
-                                                            @csrf
-                                                            <button type="submit" class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 mr-2">Publish</button>
-                                                        </form>
-                                                    @elseif($item->status->value === 'published')
-                                                        <form action="{{ route('news.unpublish', $item) }}" method="POST" class="inline">
-                                                            @csrf
-                                                            <button type="submit" class="text-orange-600 hover:text-orange-900 dark:text-orange-400 dark:hover:text-orange-300 mr-2">Unpublish</button>
-                                                        </form>
-                                                    @endif
-                                                    @if($item->status->value !== 'archived')
-                                                        <form action="{{ route('news.archive', $item) }}" method="POST" class="inline">
-                                                            @csrf
-                                                            <button type="submit" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 mr-2">Archive</button>
-                                                        </form>
-                                                    @endif
-                                                @endcan
-                                                @can('delete news')
-                                                    <div x-data="{ showModal: false }">
-                                                        <button @click="showModal = true" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">Delete</button>
-                                                        <div x-show="showModal" x-transition class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
-                                                            <div class="flex items-center justify-center min-h-screen px-4">
-                                                                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showModal = false"></div>
-                                                                <div class="relative bg-white dark:bg-gray-800 rounded-lg max-w-md w-full mx-auto shadow-xl transform transition-all">
-                                                                    <div class="p-6">
-                                                                        <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
-                                                                            <svg class="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
-                                                                        </div>
-                                                                        <h3 class="text-lg font-medium text-center text-gray-900 dark:text-gray-100 mb-2">Delete News</h3>
-                                                                        <p class="text-sm text-center text-gray-500 dark:text-gray-400 mb-6">
-                                                                            Are you sure you want to delete <span class="font-semibold">{{ addslashes($item->title) }}</span>? This action cannot be undone.
-                                                                        </p>
-                                                                        <div class="flex justify-center gap-3">
-                                                                            <button @click="showModal = false" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium hover:bg-gray-300 dark:hover:bg-gray-600">Cancel</button>
-                                                                            <form action="{{ route('news.destroy', $item) }}" method="POST" class="inline">
-                                                                                @csrf
-                                                                                @method('DELETE')
-                                                                                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700">Delete</button>
-                                                                            </form>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endcan
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="mt-4">
-                            {{ $news->links() }}
-                        </div>
-                    @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        {{-- Pagination --}}
+        @if($news->hasPages())
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-4 pt-2 border-top">
+                <p class="text-muted small mb-0">
+                    Showing
+                    <strong>{{ $news->firstItem() }}</strong>–<strong>{{ $news->lastItem() }}</strong>
+                    of <strong>{{ $news->total() }}</strong> articles
+                </p>
+                <div>{{ $news->withQueryString()->links() }}</div>
+            </div>
+        @endif
+    @endif
+
+    {{-- ── Delete Modal ── --}}
+    @can('delete news')
+    <div class="modal fade" id="deleteNewsModal" tabindex="-1"
+         aria-labelledby="deleteNewsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0" style="border-radius:14px;">
+                <div class="modal-body text-center p-4">
+                    <div class="d-flex align-items-center justify-content-center bg-danger bg-opacity-10 rounded-circle mx-auto mb-3"
+                         style="width:56px;height:56px;">
+                        <i class="bi bi-exclamation-triangle text-danger fs-4"></i>
+                    </div>
+                    <h5 class="fw-semibold mb-2">Delete News Article</h5>
+                    <p class="text-muted small mb-4">
+                        Are you sure you want to delete
+                        <span class="fw-semibold text-dark" id="deleteNewsTitle"></span>?
+                        This action cannot be undone.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm"
+                                data-bs-dismiss="modal">
+                            <i class="bi bi-x-lg me-1"></i>Cancel
+                        </button>
+                        <form id="deleteNewsForm" method="POST" class="d-inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash3 me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+    @endcan
+
+    @push('scripts')
+    <script>
+    (function () {
+        'use strict';
+
+        // Delete modal wiring
+        const deleteModal = document.getElementById('deleteNewsModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (e) {
+                const btn = e.relatedTarget;
+                document.getElementById('deleteNewsTitle').textContent = btn.dataset.title;
+                document.getElementById('deleteNewsForm').action       = btn.dataset.action;
+            });
+        }
+
+        // Sort helper: set hidden input then submit the enclosing form
+        window.setSortAndSubmit = function (dir) {
+            const input = document.getElementById('sortInput');
+            if (input) {
+                input.value = dir;
+                input.closest('form').submit();
+            }
+        };
+
+        // Card hover effect
+        document.querySelectorAll('.news-card').forEach(function (card) {
+            card.addEventListener('mouseenter', function () {
+                this.style.boxShadow = '0 .5rem 1rem rgba(0,0,0,.15)';
+                this.style.transform = 'translateY(-3px)';
+                const img = this.querySelector('img');
+                if (img) img.style.transform = 'scale(1.04)';
+            });
+            card.addEventListener('mouseleave', function () {
+                this.style.boxShadow = '';
+                this.style.transform = '';
+                const img = this.querySelector('img');
+                if (img) img.style.transform = '';
+            });
+        });
+    })();
+    </script>
+    @endpush
+
 </x-app-layout>

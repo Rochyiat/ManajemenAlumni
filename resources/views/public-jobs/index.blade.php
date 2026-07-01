@@ -1,142 +1,302 @@
 <x-app-layout>
+    <x-slot name="pageTitle">Portal Karir</x-slot>
+
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Career Portal') }}
-        </h2>
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-briefcase-fill me-2 text-primary"></i>Portal Karir
+        </h5>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
-                <div class="p-6">
-                    <form method="GET" action="{{ route('public-jobs.index') }}" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <div class="md:col-span-2">
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search</label>
-                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Job title, company, industry, location..."
-                                    class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Employment Type</label>
-                                <select name="employment_type" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Types</option>
-                                    <option value="full_time" {{ request('employment_type') === 'full_time' ? 'selected' : '' }}>Full Time</option>
-                                    <option value="part_time" {{ request('employment_type') === 'part_time' ? 'selected' : '' }}>Part Time</option>
-                                    <option value="internship" {{ request('employment_type') === 'internship' ? 'selected' : '' }}>Internship</option>
-                                    <option value="contract" {{ request('employment_type') === 'contract' ? 'selected' : '' }}>Contract</option>
-                                    <option value="freelance" {{ request('employment_type') === 'freelance' ? 'selected' : '' }}>Freelance</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Work Mode</label>
-                                <select name="work_mode" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Modes</option>
-                                    <option value="on_site" {{ request('work_mode') === 'on_site' ? 'selected' : '' }}>On Site</option>
-                                    <option value="hybrid" {{ request('work_mode') === 'hybrid' ? 'selected' : '' }}>Hybrid</option>
-                                    <option value="remote" {{ request('work_mode') === 'remote' ? 'selected' : '' }}>Remote</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Industry</label>
-                                <select name="industry" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Industries</option>
-                                    @foreach($industries as $industry)
-                                        <option value="{{ $industry }}" {{ request('industry') === $industry ? 'selected' : '' }}>{{ $industry }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Company</label>
-                                <select name="company_name" class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
-                                    <option value="">All Companies</option>
-                                    @foreach($companies as $company)
-                                        <option value="{{ $company }}" {{ request('company_name') === $company ? 'selected' : '' }}>{{ $company }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="flex items-end gap-2">
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    {{ __('Filter') }}
-                                </button>
-                                @if(request()->hasAny(['search', 'employment_type', 'work_mode', 'industry', 'company_name']))
-                                    <a href="{{ route('public-jobs.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                        {{ __('Clear') }}
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    {{-- ═══════════════════════════
+         FILTER CARD
+    ═══════════════════════════ --}}
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <form method="GET" action="{{ route('public-jobs.index') }}">
+                <div class="row g-3 align-items-end">
 
-            @if($jobs->isEmpty())
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-12 text-center">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                    </svg>
-                    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">No job vacancies available</h3>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Check back later for new opportunities.</p>
-                </div>
-            @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach($jobs as $job)
-                        <a href="{{ route('public-jobs.show', $job) }}" class="block bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg hover:shadow-md transition-shadow duration-200">
-                            <div class="p-6">
-                                <div class="flex items-start gap-4">
-                                    @if($job->company_logo)
-                                        <img src="{{ $job->company_logo_url }}" alt="{{ $job->company_name }}" class="h-14 w-14 rounded object-cover flex-shrink-0">
-                                    @else
-                                        <div class="h-14 w-14 rounded bg-gray-300 dark:bg-gray-600 flex items-center justify-center flex-shrink-0">
-                                            <span class="text-lg font-medium text-gray-600 dark:text-gray-300">{{ strtoupper(substr($job->company_name, 0, 1)) }}</span>
-                                        </div>
-                                    @endif
-                                    <div class="flex-1 min-w-0">
-                                        <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 truncate">{{ $job->title }}</h3>
-                                        <p class="text-sm text-gray-600 dark:text-gray-400">{{ $job->company_name }}</p>
-                                    </div>
-                                </div>
+                    {{-- Search --}}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-search me-1"></i>Cari Lowongan
+                        </label>
+                        <input type="text" name="search"
+                               class="form-control form-control-sm"
+                               placeholder="Posisi, perusahaan, industri, lokasi…"
+                               value="{{ request('search') }}">
+                    </div>
 
-                                <div class="mt-4 space-y-2">
-                                    @if($job->location)
-                                        <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
-                                            <svg class="h-4 w-4 mr-1 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                            <span class="truncate">{{ $job->location }}</span>
-                                        </div>
-                                    @endif
-                                    <div class="flex flex-wrap gap-2">
-                                        <span class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">{{ $job->employment_type_label }}</span>
-                                        <span class="px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">{{ $job->work_mode_label }}</span>
-                                    </div>
-                                </div>
+                    {{-- Employment Type --}}
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-person-workspace me-1"></i>Tipe
+                        </label>
+                        <select name="employment_type" class="form-select form-select-sm">
+                            <option value="">Semua Tipe</option>
+                            <option value="full_time"  {{ request('employment_type') === 'full_time'  ? 'selected' : '' }}>Full Time</option>
+                            <option value="part_time"  {{ request('employment_type') === 'part_time'  ? 'selected' : '' }}>Part Time</option>
+                            <option value="internship" {{ request('employment_type') === 'internship' ? 'selected' : '' }}>Internship</option>
+                            <option value="contract"   {{ request('employment_type') === 'contract'   ? 'selected' : '' }}>Contract</option>
+                            <option value="freelance"  {{ request('employment_type') === 'freelance'  ? 'selected' : '' }}>Freelance</option>
+                        </select>
+                    </div>
 
-                                <div class="mt-4 flex items-center justify-between">
-                                    @if($job->salary_range_display)
-                                        <span class="text-sm font-medium text-green-600 dark:text-green-400">{{ $job->salary_range_display }}</span>
-                                    @else
-                                        <span class="text-sm text-gray-400">Salary not specified</span>
-                                    @endif
+                    {{-- Work Mode --}}
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-geo me-1"></i>Mode Kerja
+                        </label>
+                        <select name="work_mode" class="form-select form-select-sm">
+                            <option value="">Semua Mode</option>
+                            <option value="on_site" {{ request('work_mode') === 'on_site' ? 'selected' : '' }}>On Site</option>
+                            <option value="hybrid"  {{ request('work_mode') === 'hybrid'  ? 'selected' : '' }}>Hybrid</option>
+                            <option value="remote"  {{ request('work_mode') === 'remote'  ? 'selected' : '' }}>Remote</option>
+                        </select>
+                    </div>
 
-                                    @if($job->deadline)
-                                        <span class="text-xs text-gray-500 dark:text-gray-400">
-                                            @if($job->is_expired)
-                                                <span class="text-orange-600 font-medium">Expired</span>
-                                            @else
-                                                Deadline: {{ $job->deadline->format('M d, Y') }}
-                                            @endif
-                                        </span>
-                                    @endif
-                                </div>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
+                    {{-- Industry --}}
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-building me-1"></i>Industri
+                        </label>
+                        <select name="industry" class="form-select form-select-sm">
+                            <option value="">Semua Industri</option>
+                            @foreach($industries as $industry)
+                                <option value="{{ $industry }}" {{ request('industry') === $industry ? 'selected' : '' }}>
+                                    {{ $industry }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                <div class="mt-6">
-                    {{ $jobs->links() }}
-                </div>
-            @endif
+                    {{-- Company --}}
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label class="form-label small fw-medium mb-1">
+                            <i class="bi bi-shop me-1"></i>Perusahaan
+                        </label>
+                        <select name="company_name" class="form-select form-select-sm">
+                            <option value="">Semua Perusahaan</option>
+                            @foreach($companies as $company)
+                                <option value="{{ $company }}" {{ request('company_name') === $company ? 'selected' : '' }}>
+                                    {{ $company }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Buttons --}}
+                    <div class="col-12 col-md-4 col-lg-auto d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm px-4">
+                            <i class="bi bi-funnel me-1"></i>Filter
+                        </button>
+                        @if(request()->hasAny(['search','employment_type','work_mode','industry','company_name']))
+                            <a href="{{ route('public-jobs.index') }}" class="btn btn-outline-secondary btn-sm px-3">
+                                <i class="bi bi-x-lg me-1"></i>Reset
+                            </a>
+                        @endif
+                    </div>
+
+                </div>{{-- row --}}
+
+                {{-- Active filter pills --}}
+                @php
+                    $activeFilters = array_filter([
+                        'search'          => request('search'),
+                        'employment_type' => request('employment_type'),
+                        'work_mode'       => request('work_mode'),
+                        'industry'        => request('industry'),
+                        'company_name'    => request('company_name'),
+                    ]);
+                @endphp
+                @if(count($activeFilters))
+                    <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+                        <span class="text-muted small me-1">Filter aktif:</span>
+                        @foreach($activeFilters as $key => $val)
+                            @php
+                                $labels = ['search'=>'Cari','employment_type'=>'Tipe','work_mode'=>'Mode','industry'=>'Industri','company_name'=>'Perusahaan'];
+                                $params = request()->except($key);
+                            @endphp
+                            <span class="badge bg-primary bg-opacity-10 text-primary fw-normal px-2 py-1" style="font-size:.78rem;">
+                                {{ $labels[$key] ?? $key }}: {{ $val }}
+                                <a href="{{ route('public-jobs.index', $params) }}" class="text-primary ms-1 text-decoration-none" aria-label="Hapus filter {{ $key }}">
+                                    <i class="bi bi-x-circle-fill" style="font-size:.75rem;"></i>
+                                </a>
+                            </span>
+                        @endforeach
+                    </div>
+                @endif
+
+            </form>
         </div>
     </div>
+
+    {{-- ═══════════════════════════
+         RESULTS HEADER
+    ═══════════════════════════ --}}
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <p class="mb-0 text-muted small">
+            @if($jobs->total() > 0)
+                Menampilkan <strong>{{ $jobs->firstItem() }}–{{ $jobs->lastItem() }}</strong>
+                dari <strong>{{ $jobs->total() }}</strong> lowongan
+            @else
+                Tidak ada lowongan ditemukan
+            @endif
+        </p>
+    </div>
+
+    {{-- ═══════════════════════════
+         EMPTY STATE
+    ═══════════════════════════ --}}
+    @if($jobs->isEmpty())
+        <div class="card border-0 shadow-sm text-center py-5" style="border-radius:12px;">
+            <div class="card-body py-5">
+                <i class="bi bi-briefcase text-muted d-block mb-3" style="font-size:3.5rem; opacity:.3;"></i>
+                <h5 class="fw-semibold mb-1">Belum Ada Lowongan</h5>
+                <p class="text-muted small mb-3">
+                    @if(request()->hasAny(['search','employment_type','work_mode','industry','company_name']))
+                        Tidak ada lowongan yang cocok dengan filter Anda.
+                    @else
+                        Belum ada lowongan pekerjaan yang tersedia saat ini.
+                    @endif
+                </p>
+                @if(request()->hasAny(['search','employment_type','work_mode','industry','company_name']))
+                    <a href="{{ route('public-jobs.index') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Hapus Semua Filter
+                    </a>
+                @endif
+            </div>
+        </div>
+
+    {{-- ═══════════════════════════
+         JOB CARDS GRID
+    ═══════════════════════════ --}}
+    @else
+        <div class="row g-4">
+            @foreach($jobs as $job)
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100 job-card" style="border-radius:12px; transition: transform .2s, box-shadow .2s;">
+
+                    <div class="card-body p-4 d-flex flex-column">
+
+                        {{-- Company logo + title --}}
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            {{-- Logo --}}
+                            @if($job->company_logo)
+                                <img src="{{ $job->company_logo_url }}"
+                                     alt="{{ $job->company_name }}"
+                                     class="rounded-2 border flex-shrink-0"
+                                     style="width:52px; height:52px; object-fit:cover;">
+                            @else
+                                <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0 fw-bold text-white"
+                                     style="width:52px; height:52px; font-size:1.3rem;
+                                            background: linear-gradient(135deg,#6366f1,#3b82f6);">
+                                    {{ strtoupper(substr($job->company_name, 0, 1)) }}
+                                </div>
+                            @endif
+
+                            <div class="flex-grow-1 min-w-0">
+                                <h6 class="fw-bold mb-1 text-truncate" title="{{ $job->title }}">
+                                    {{ $job->title }}
+                                </h6>
+                                <p class="text-muted small mb-0 text-truncate">
+                                    <i class="bi bi-building me-1"></i>{{ $job->company_name }}
+                                </p>
+                            </div>
+
+                            {{-- Expired badge top-right --}}
+                            @if($job->is_expired)
+                                <span class="badge bg-danger bg-opacity-10 text-danger flex-shrink-0" style="font-size:.7rem;">
+                                    Expired
+                                </span>
+                            @endif
+                        </div>
+
+                        {{-- Location --}}
+                        @if($job->location)
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-geo-alt me-1"></i>{{ $job->location }}
+                            </p>
+                        @endif
+
+                        {{-- Type / Mode badges --}}
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            @php
+                                $typeColor = match($job->employment_type) {
+                                    'full_time'  => 'primary',
+                                    'part_time'  => 'info',
+                                    'internship' => 'warning',
+                                    'contract'   => 'secondary',
+                                    'freelance'  => 'dark',
+                                    default      => 'secondary',
+                                };
+                                $modeColor = match($job->work_mode) {
+                                    'remote'  => 'success',
+                                    'hybrid'  => 'warning',
+                                    'on_site' => 'secondary',
+                                    default   => 'secondary',
+                                };
+                            @endphp
+                            <span class="badge bg-{{ $typeColor }} bg-opacity-10 text-{{ $typeColor }}" style="font-size:.75rem;">
+                                {{ $job->employment_type_label }}
+                            </span>
+                            <span class="badge bg-{{ $modeColor }} bg-opacity-10 text-{{ $modeColor }}" style="font-size:.75rem;">
+                                {{ $job->work_mode_label }}
+                            </span>
+                            @if($job->industry)
+                                <span class="badge bg-light text-secondary border" style="font-size:.72rem;">
+                                    {{ $job->industry }}
+                                </span>
+                            @endif
+                        </div>
+
+                        {{-- Salary + deadline (spacer to bottom) --}}
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                @if($job->salary_range_display)
+                                    <span class="small fw-semibold text-success">
+                                        <i class="bi bi-cash-coin me-1"></i>{{ $job->salary_range_display }}
+                                    </span>
+                                @else
+                                    <span class="small text-muted">
+                                        <i class="bi bi-cash-coin me-1"></i>Gaji tidak dicantumkan
+                                    </span>
+                                @endif
+
+                                @if($job->deadline)
+                                    <span class="small {{ $job->is_expired ? 'text-danger fw-semibold' : 'text-muted' }}">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        {{ $job->deadline->format('d M Y') }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <a href="{{ route('public-jobs.show', $job) }}"
+                               class="btn btn-outline-primary btn-sm w-100">
+                                <i class="bi bi-eye me-1"></i>Lihat Detail
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        {{-- Pagination --}}
+        @if($jobs->hasPages())
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $jobs->withQueryString()->links() }}
+            </div>
+        @endif
+    @endif
+
+    @push('styles')
+    <style>
+        .job-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12) !important;
+        }
+    </style>
+    @endpush
+
 </x-app-layout>
